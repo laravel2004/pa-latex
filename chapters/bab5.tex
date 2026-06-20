@@ -1,0 +1,42 @@
+%============================================================
+% BAB 5 -- hasil migrasi otomatis dari buku.docx
+%============================================================
+\chapter{PROGRES PENELITIAN}
+
+\section{BAGIAN YANG SUDAH DIKERJAKAN}
+
+Berikut merupakan bagian bagian yang sudah diselesaikan dalam penelitian proyek akhir ini antara lain sebagai berikut :
+
+Pembuatan draft paper standar IEEE.
+
+Pembuatan Dataset dengan bantuan ChatGPT API dengan total data 10.000 data
+
+Melakukan tiga eksperimen fine tune, fine tune + BiLSTM, fine tune + BiLSTM + CRF
+
+Pembuatan server backend untuk menggabungkan 8 model yang sudah di fine tune agar menjadi 1 response menggunakan FastApi.
+
+Pembuatan UI Frontend dan integrasi dengan backend menggunakan Laravel
+
+\section{BAGIAN YANG BELUM}
+
+Berikut merupakan bagian bagian yang belum dikerjakan dalam penelitian proyek akhir ini antara lain sebagai berikut :
+
+Optimalisasi server backend, dikarenakan untuk saat ini masih mendapatkan latency response yang buruk hingga 6s. Peneliti ini menerapkan metode worker dan juga queue untuk mengatasi masalah latency berikut.
+
+Rewrite paper bahasa indonesia menjadi bahasa inggris
+
+\section{KENDALA}
+
+Berikut merupakan kendala yang dialami oleh peneliti dalam pengembangan model antara lain sebagai berikut :
+
+Sedikitnya data dengan Label yang mengidentifikasi tagging DRCN dan juga FRKW
+
+Solusi :
+
+Menggunakan penanganan data imbalance tersebut dengan pemecahan 1 model 1 tagging.
+
+Telalu lamanya melakukan pelabelan dataset secara manual
+
+Solusi :
+
+Menambahkan dataset baru dengan memanfaatkan AI GPT Api untuk memperkaya dataset baru

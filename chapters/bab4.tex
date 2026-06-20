@@ -1,0 +1,1505 @@
+%============================================================
+% BAB 4 -- hasil migrasi otomatis dari buku.docx
+%============================================================
+\chapter{EKSPERIMEN DAN ANALISIS}
+
+Bab ini menguraikan secara komprehensif tentang metodologi eksperimen yang dilakukan untuk mengevaluasi sistem otomatis pembuatan model BioNER untuk ekstraksi informasi medis dari sebuah teks medis. Uraian meliputi parameter eksperimen yang digunakan, karakteristik data pembelajaran, skenario pengujian, spesifikasi peralatan, serta analisis mendalam terhadap hasil yang diperoleh. Analisis yang dilakukan dengan menghubungkan kembali temuan eksperimen dengan permasalahan penelitian yang telah diidentifikasi sebelumnya, yaitu mendapatkan akurasi tertinggi untuk 8 label medis dalam model BioNER untuk mengekstraksi informasi medis pada teks naratif.
+
+\section{PARAMETER EKSPERIMEN}
+
+Eksperimen dilakukan untuk mengevaluasi kinerja model BioNER dalam menghasilkan klasifikasi tagging yang sudah di define di bab 3. Parameter - parameter eksperimen yang digunakan meliputi pembuatan dataset, konfigurasi model, penanganan data imbalance dengan CollaboNET Style.
+
+\subsection{Pembuatan Dataset}
+
+Eksperimen pada penelitian ini menggunakan dataset sebanyak kurang lebih 10.000 data yang diperoleh dari platform HuggingFace. Data yang diperoleh masih berupa data mentah dalam bentuk teks naratif konsultasi kesehatan, sehingga belum dapat langsung digunakan untuk proses pelatihan model BioNER. Oleh karena itu, peneliti melakukan tahap pelabelan data terlebih dahulu agar setiap token pada kalimat memiliki anotasi entitas medis yang sesuai dengan skema yang telah dirancang pada Bab III.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image120.png}
+  \caption{Tools LabelStudio}
+  \label{fig:tools-labelstudio}
+\end{figure}
+
+Proses anotasi dilakukan menggunakan tools Label Studio sebagai media utama pelabelan dataset. Label Studio dipilih karena menyediakan antarmuka anotasi yang fleksibel, mendukung pelabelan berbasis token untuk tugas Named Entity Recognition, serta memudahkan peneliti dalam mengelola data dalam jumlah besar. Pada penelitian ini, pelabelan dilakukan menggunakan skema BIO Tagging (Begin, Inside, Outside) untuk delapan entitas medis yang telah ditetapkan, yaitu Disorder (DISO), Anatomy (ANAT), Chemical (CHEM), Age (AGE), Procedure (PROC), Duration (DRTN), Direction (DRCN), dan Frequency (FRKW).
+
+Untuk mempercepat proses pelabelan terhadap sekitar 10.000 data, peneliti tidak sepenuhnya melakukan anotasi secara manual. Peneliti memanfaatkan OpenAI API yang diintegrasikan ke dalam Label Studio untuk menghasilkan prediksi awal tagging pada data mentah. Dengan mekanisme ini, sistem terlebih dahulu memberikan saran label terhadap token-token yang diperkirakan termasuk ke dalam salah satu dari delapan entitas medis. Hasil prediksi tersebut kemudian tidak langsung digunakan sebagai label akhir, melainkan tetap melalui proses verifikasi, koreksi, dan penyempurnaan secara manual oleh peneliti. Pendekatan ini membuat proses anotasi menjadi lebih efisien tanpa mengurangi kontrol kualitas terhadap data yang dihasilkan.
+
+Penggunaan prediksi awal pada proses anotasi juga membantu peneliti dalam menjaga konsistensi pelabelan, terutama pada entitas yang sering muncul berulang dalam bentuk kata atau frasa yang mirip. Selain itu, metode ini mempercepat pekerjaan anotasi pada dataset yang berukuran cukup besar, sehingga peneliti dapat lebih fokus pada proses validasi terhadap kasus-kasus yang ambigu atau sulit diprediksi secara otomatis. Dengan demikian, dataset yang dihasilkan bersifat semi-manual, yaitu menggabungkan bantuan prediksi otomatis dengan pemeriksaan langsung oleh peneliti.
+
+Hasil akhir dari tahap ini adalah dataset beranotasi yang siap digunakan pada eksperimen pelatihan model BioNER. Dataset tersebut menjadi komponen penting dalam penelitian ini karena kualitas anotasi yang baik akan sangat memengaruhi kemampuan model dalam mempelajari pola entitas medis dari teks konsultasi dokter dan pasien. Oleh sebab itu, tahap pembuatan dataset tidak hanya berfungsi sebagai persiapan data, tetapi juga menjadi fondasi utama dalam keseluruhan proses eksperimen.
+
+\subsection{Konfigurasi Model}
+
+Pada penelitian ini, konfigurasi model disusun untuk menguji pengaruh penambahan lapisan sekuensial terhadap performa Biomedical Named Entity Recognition (BioNER) pada teks konsultasi medis berbahasa Indonesia. Model dasar yang digunakan pada seluruh eksperimen adalah XLM-RoBERTa-base sebagai model pralatih utama. Pemilihan XLM-RoBERTa-base didasarkan pada kemampuannya dalam merepresentasikan konteks bahasa secara multilingual, sehingga dinilai sesuai untuk menangani variasi bahasa pada data percakapan dokter dan pasien. Proses eksperimen dilakukan dalam tiga skenario arsitektur, yaitu fine-tuning XLM-RoBERTa-base, fine-tuning XLM-RoBERTa-base dengan tambahan BiLSTM, dan fine-tuning XLM-RoBERTa-base dengan tambahan BiLSTM serta CRF.
+
+Pada eksperimen pertama, model dibangun dengan pendekatan fine-tuning murni menggunakan XLM-RoBERTa-base tanpa penambahan lapisan BiLSTM maupun CRF. Pada tahap ini, representasi token diperoleh langsung dari keluaran transformer, kemudian digunakan untuk melakukan klasifikasi entitas. Konfigurasi ini bertujuan untuk menjadikan model transformer sebagai baseline utama, sehingga dapat diketahui kemampuan dasar XLM-RoBERTa-base dalam mengenali entitas medis tanpa bantuan lapisan sekuensial tambahan. Dengan pendekatan ini, model diharapkan mampu menangkap konteks global kalimat melalui mekanisme self-attention yang dimiliki oleh arsitektur transformer.
+
+Pada eksperimen kedua, arsitektur dasar XLM-RoBERTa-base diperkaya dengan penambahan lapisan Bidirectional Long Short-Term Memory (BiLSTM). Penambahan BiLSTM dilakukan untuk meningkatkan kemampuan model dalam memahami hubungan antar token secara berurutan dari dua arah, yaitu dari kiri ke kanan dan dari kanan ke kiri. Dengan demikian, model tidak hanya mengandalkan konteks global dari transformer, tetapi juga memperoleh informasi urutan lokal yang penting dalam proses pelabelan entitas. Dalam konfigurasi ini, lapisan BiLSTM digunakan dengan hidden size 256 dan bidirectional = True, sedangkan CRF belum diaktifkan. Eksperimen ini dilakukan untuk melihat sejauh mana penambahan BiLSTM mampu meningkatkan kualitas prediksi dibandingkan dengan fine-tuning murni.
+
+Pada eksperimen ketiga, arsitektur model dikembangkan lebih lanjut dengan menambahkan lapisan Conditional Random Field (CRF) di atas keluaran BiLSTM. Kombinasi XLM-RoBERTa-base + BiLSTM + CRF bertujuan untuk memanfaatkan keunggulan masing-masing komponen, yaitu transformer untuk representasi kontekstual, BiLSTM untuk pemodelan dependensi urutan token, dan CRF untuk menghasilkan prediksi label yang lebih konsisten pada level sekuens. Lapisan CRF sangat penting dalam tugas NER karena mampu mempertimbangkan keterkaitan antar label, misalnya memastikan bahwa label berawalan I- tidak muncul tanpa didahului label B- yang sesuai. Dengan demikian, penambahan CRF diharapkan dapat memperbaiki konsistensi struktur prediksi BIO tagging yang dihasilkan model.
+
+Secara umum, seluruh eksperimen menggunakan konfigurasi dasar pelatihan yang sama agar perbandingan antararsitektur dapat dilakukan secara adil. Model pralatih yang digunakan adalah xlm-roberta-base, dengan representasi embedding pada layer terakhir (layers = -1), metode subtoken pooling = first, fine\_tune = True, use\_context = True, serta allow\_long\_sentences = True. Proses pelatihan dilakukan menggunakan max\_epochs = 10, mini\_batch\_size = 16, dan mini\_batch\_chunk\_size = 1. Penyamaan parameter pelatihan ini dimaksudkan agar perbedaan performa yang muncul lebih merefleksikan pengaruh perubahan arsitektur model, bukan akibat variasi konfigurasi training.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image39.png}
+  \caption{Konfigurasi Train Model}
+  \label{fig:konfigurasi-train-model}
+\end{figure}
+
+Melalui tiga konfigurasi tersebut, penelitian ini bertujuan untuk menganalisis pengaruh setiap penambahan lapisan terhadap performa ekstraksi entitas medis. Eksperimen pertama digunakan sebagai acuan dasar, eksperimen kedua menguji kontribusi BiLSTM terhadap pemahaman urutan token, sedangkan eksperimen ketiga mengevaluasi pengaruh kombinasi BiLSTM dan CRF dalam menghasilkan prediksi label yang lebih akurat dan konsisten. Dengan pendekatan bertahap ini, diharapkan dapat diperoleh konfigurasi model yang paling optimal untuk kebutuhan BioNER pada data percakapan konsultasi medis.
+
+\subsection{Penanganan Data Imbalance}
+
+Dalam eksperimen ini, peneliti menemukan bahwa dataset memiliki distribusi tagging yang tidak simbang. Beberapa entitas memiliki jumlah kata yang ditandai sangat banyak, sedangkan entitas lain jumlahnya sangat sedikit. Kondisi ini berpotensi menyebabkan model bias terhadap entitas dengan frekuensi tinggi, sehingga prediksi untuk entitas yang jarang muncul menjadi kurang akurat.
+ Untuk mengatasi masalah ini, peneliti menerapkan pendekatan 1 model 1 tagging yaitu setiap entitas/tag dibuatkan model terpisah. Dengan strategi ini :
+
+Setiap model fokus hanya pada satu entitas, sehingga bobot pelatihan tidak terpengaruh oleh ketidakseimbangan entitas lainnya.
+
+Model dapat belajar pola spesifik dari entitas tersebut secara optimal, meningkatkan akurasi prediksi untuk entitas yang jumlah datanya terbatas.
+
+Mempermudah evaluasi performa per entitas karena setiap model memiliki metrik yang independen dan lebih representatif.
+
+Dengan pendekatan ini, diharapkan semua entitas, baik yang jumlah datanya banyak maupun sedikit, dapat dikenali secara lebih akurasi dan konsisten, sehingga mengurasi bias model akibat data imbalance.
+
+\section{KARAKTERISTIK DATA}
+
+Data eksperimen dalam pengembangan sistem ini berasal dari dataset QnA Web konsultasi Alodoc yang peneliti unduh dari platform Hugging Face sejumlah 11.000 data yang dilabeling oleh peneliti dengan tools Label Studio. Berikut adalah contoh dari dataset yang digunakan :
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image15.png}
+  \caption{Pembuatan Dataset di Label Studio}
+  \label{fig:pembuatan-dataset-di-label-studio}
+\end{figure}
+
+Setiap data kemudian dilabeling dengan 8 label, raw data yang berasal dari Hugging Face berformat JSON dan setelah dilabeling dengan Label Studio di eksport dengan format .conll.
+
+Peneliti memanfaatkan fitur yang ada di label studio yaitu fitur predict dengan model yang sudah dibuat sementara untuk membantu proses pelabelan data baru, untuk pelabelan ini dapat dianggap dengan semi-manual karena dari predict model yang sudah dibuat di eksperimen pertama sudah sebagian terlabeli dengan benar, Namun masih ada yang kurang tepat ataupun tidak ter-predict oleh model pada eksperimen 1. Dikarenakan raw dataset yang berasal dari Hugging face adalah data QnA antara pasien dan dokter maka tidak semua dari 8 tagging tersebut ditemukan. Hal ini membuat penyebaran tagging/label pada dataset tidak merata dan hal itu yang menjadikan data imbalance.
+
+\section{WAKTU UJI COBA}
+
+Eksperimen ini dilaksanakan selama bulan Juli - November 2025 secara berkala dan diluar jam perkuliahan, dengan pembagian waktu sebagai berikut :
+
+Juli : Melakukan Eksperimen dengan dataset 2.500 dan melakukan konfigurasi model.
+
+Agustus : Melakukan penambahan dataset 4.000 data.
+
+September : Melakukan penambahan dataset 4.500 data.
+
+Oktober : Melakukan penanganan data imbalance.
+
+November : Pembuatan API untuk menggabungkan 8 model yang sudah dibuat untuk menjadi 1 output.
+
+\section{SPESIFIKASI PERLATAN UJI COBA}
+
+Untuk mendukung pelaksanaan eksperimen, sistem dibuat dan diuji menggunakan perangkat dengan spesifikasi perangkat keras dan perangkat lunak yang memadai guna menjalakan proses training data serta operasi backend dan frontend.
+
+\subsection{Perangkat Keras}
+
+Perangkat keras yang digunakan dalam eksperimen ini dipecah menjadi 2 yaitu perangkat keras yang digunakan untuk train model dan juga perangkat keras yang digunakan sebagai service backend. Detail spesifikasinya disajikan di tabel 4.2 berikut :
+
+\begin{longtblr}[caption={Spesifikasi Perangkat Keras}, label={tab:spesifikasi-perangkat-keras}]{colspec={X X X}, width=\textwidth}
+    Komponen & Training Model & Backend \\
+    Nama Perangkat & Google Colab Gratis (GPU) & MacBook Air M1 \\
+    Prosesor & Intel Xeon / AMD EPYC (varies) & Apple M1 (8-core CPU, 4 high-efficiency + 4 high-performance) \\
+    GPU & NVIDIA T4 & GPU 8-Core \\
+    Memori & 16 GB & 8 GB \\
+    Sistem OS & Linux & MacOs \\
+\end{longtblr}
+
+Adanya GPU NVIDIA T4 pada Google Colab sangat cukup untuk proses training data namun terkadang masih ada kendala pada RAM GPU yang digunakan ketika melakukan train pada pretrained model yang memiliki parameter yang besar terkadang kehabisan RAM dan menyebabkan OutOfMemory data. Sedangkan Untuk sistem Backend yang dibagun pada perangkat keras MacBook Air M1 sudah termasuk cukup untuk menjalankan 8 model hasil training yang didapatkan.
+
+\subsection{Perangkat Lunak}
+
+Eskperimen ini melibatkan berbagai komponen perangkat lunak yang digunakan untuk pengembangan dan eksekusi. Lingkungan pengembangan backend dilakukan dengan Pycham sebagai editor utama, serta Postman untuk pengujian API. Bahasa pemrograman yang digunakan terdiri dari Python 3.10 untuk backend. Proses training model dilakukan menggunakan service Google Colab Rincian perangkat lunak ditunjukkan dalam tabel 4.3.
+
+\begin{longtblr}[caption={Spesifikasi Perangkat Lunak}, label={tab:spesifikasi-perangkat-lunak}]{colspec={X X}, width=\textwidth}
+    Komponen & Detail \\
+    Editor & PyCham \\
+    Testing API & Postman \\
+    Bahasa Pemrograman & Python 3.10 \\
+    Training Model & Google Colab \\
+\end{longtblr}
+
+\section{HASIL EKSPERIMEN}
+
+Pada penelitian ini dilakukan 4 eksperimen. Eksperimen yang dilakukan dari mulai pembuatan dataset, pembuatan model hingga merancang API. Detail setiap hasil eksperimen dijelaskan pada sub bab berikut.
+
+\subsection{Fine Tuning XLM-RoBERTa-base}
+
+Pada eksperimen pertama, peneliti menggunakna fine tuning xlm-roberta-base dan tidak menggunakan layers tambahan seperti BiLSTM dan CRF. dengan max\_epochs 10, mini\_batch\_chunk 1, dan mini\_batch\_size 16.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image104.png}
+  \caption{Setting Fine Tune Model}
+  \label{fig:setting-fine-tune-model}
+\end{figure}
+
+Keseluruhan eksperimen menggunakan setting max\_epoch, mini\_batch\_chunk dan mini\_batch\_size yang sama, hanya saja perbedaan terletak penambahan layers seperti BiLSTM dan CRF. Untuk eksperiment ini hanya menggunakan base hasil fine tune tanpa menggunakan layers tambahan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image94.png}
+  \caption{Setting Sequence Tagger}
+  \label{fig:setting-sequence-tagger}
+\end{figure}
+
+Pada Gambar 4.5 merupakan setting SequenceTagger untuk eksperimen pertama ini, peneliti tidak menggunakan layers tambahan dengan dataset fine tunning 10.000 dataset. Peneliti membuat model fine tune pada setiap tagging yang sudah dijelaskan pada Bab 3. Berikut adalah hasil fine tune dari setiap tagging :
+
+Disorder (DISO)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata pada 10.000 dataset sekitar 35.414 tagging DISO.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image107.png}
+  \caption{Hasil Eksperimen 1 DISO}
+  \label{fig:hasil-eksperimen-1-diso}
+\end{figure}
+
+Berdasarkan Gambar 4.6 hasil dari fine tuning model diso mendapatkan f1-score 0.7133, dan accuracy 0.5544. Berikut adalah grafik selama training
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image116.png}
+  \caption{Grafik Training Loss per Epoch DISO}
+  \label{fig:grafik-training-loss-per-epoch-diso}
+\end{figure}
+
+Berdasarkan Gambar 4.7 yang menampilkan grafik training loss per epoch, terlihat bahwa nilai loss mengalami penurunan secara konsisten seiring bertambahnya epoch. Pada epoch awal, nilai loss masih relatif tinggi karena model masih berada pada tahap awal pembelajaran. Penurunan paling signifikan terjadi pada epoch 1 ke epoch 2, yang menunjukkan bahwa model dengan cepat mulai memahami pola dasar data melalui proses fine-tuning.
+
+Selanjutnya, penurunan loss berlangsung secara bertahap dan stabil, menandakan bahwa model mulai memasuki tahap konvergensi. Pada epoch akhir, penurunan loss menjadi sangat kecil, yang menunjukkan bahwa model telah mendekati kondisi optimal. Secara keseluruhan, pola ini mengindikasikan bahwa proses training berjalan dengan baik dan stabil, serta model mampu mempelajari representasi data secara efektif tanpa adanya indikasi masalah selama pelatihan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image110.png}
+  \caption{Grafik Validation Loss per Epoch DISO}
+  \label{fig:grafik-validation-loss-per-epoch-diso}
+\end{figure}
+
+Berdasarkan Gambar 4.8 yang menampilkan grafik validation loss per epoch, dapat dilihat bahwa nilai validation loss pada awalnya mengalami penurunan dari epoch 1 hingga mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal pelatihan.
+
+Namun, setelah epoch ke-3, nilai validation loss mulai meningkat secara bertahap hingga epoch terakhir. Peningkatan ini mengindikasikan bahwa model mulai mengalami overfitting, yaitu kondisi di mana model terlalu menyesuaikan diri dengan data training sehingga performanya terhadap data validasi menurun.
+
+Dengan demikian, dapat disimpulkan bahwa performa optimal model berdasarkan validation loss berada pada sekitar epoch ke-3, sehingga penambahan epoch setelah titik tersebut tidak memberikan peningkatan performa, melainkan justru menurunkan kemampuan generalisasi model.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image119.png}
+  \caption{Grafik Validation F1-Score per Epoch DISO}
+  \label{fig:grafik-validation-f1-score-per-epoch-diso}
+\end{figure}
+
+Berdasarkan Gambar 4.9 yang menampilkan grafik validation F1-score per epoch, dapat dilihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar dalam data.
+
+Setelah itu, nilai F1-score cenderung meningkat secara bertahap dengan fluktuasi kecil pada beberapa epoch, yang menandakan proses pembelajaran yang stabil. Pada epoch ke-10, model mencapai nilai F1-score tertinggi sebesar 0.7102, sehingga dapat dianggap sebagai epoch terbaik dalam pelatihan ini. Secara keseluruhan, grafik ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik dan terus mengalami peningkatan performa hingga akhir proses pelatihan.
+
+Anatomy (ANAT)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 14.524 tagging ANAT. Berikut adalah hasi hari proses fine tunning.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image89.png}
+  \caption{Hasil Eksperimen ANAT}
+  \label{fig:hasil-eksperimen-anat}
+\end{figure}
+
+Berdasarkan Gambar 4.10 dapat dilihat hasil dari proses fine tune tersebut dengan nilai accuracy 0.6777 dan nilai F1-Score 0.8079. Berikut merupakan rincian detail dari hasil proses fine tune model ANAT.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image21.png}
+  \caption{Grafik Training Losss per Epoch}
+  \label{fig:grafik-training-losss-per-epoch}
+\end{figure}
+
+Berdasarkan Gambar 4.11 yang menampilkan grafik training loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan secara signifikan dari epoch 1 ke epoch 2, kemudian terus menurun secara bertahap hingga epoch terakhir. Penurunan drastis pada awal pelatihan menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data anatomi.
+
+Selanjutnya, penurunan loss yang lebih landai dan stabil pada epoch berikutnya menandakan bahwa model mulai memasuki tahap konvergensi. Pada epoch akhir, nilai loss mendekati nol, yang menunjukkan bahwa model telah mampu mempelajari representasi data dengan sangat baik. Secara keseluruhan, pola ini menunjukkan bahwa proses training model ANAT berjalan optimal dan stabil tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image28.png}
+  \caption{Grafik Validation Loss per Epoch}
+  \label{fig:grafik-validation-loss-per-epoch}
+\end{figure}
+
+Berdasarkan Gambar 4.12 yang menampilkan grafik validation loss per epoch untuk model ANAT, terlihat bahwa nilai loss pada awal pelatihan mengalami penurunan hingga mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, dapat disimpulkan bahwa performa optimal model ANAT berdasarkan validation loss berada pada sekitar epoch ke-3.
+
+Chemical (CHEM)
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image19.png}
+  \caption{Hasil Eksperimen CHEM}
+  \label{fig:hasil-eksperimen-chem}
+\end{figure}
+
+Dengan menggunakan dataset 10.000 dengan tagging CHEM pada data tersebut sekitar 9.060 tagging.Berikut adalah hasil dari proses fine tune sebagai berikut.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image85.png}
+  \caption{Validation Loss per Epoch CHEM}
+  \label{fig:validation-loss-per-epoch-chem}
+\end{figure}
+
+Berdasarkan hasil pengujian akhir, model CHEM memperoleh nilai Test Micro F1 sebesar 0.6667 dan Test Macro F1 sebesar 0.6667, dengan nilai accuracy sebesar 0.5. Hasil ini menunjukkan bahwa model memiliki performa yang cukup baik dalam mengenali entitas anatomi, meskipun masih terdapat ruang untuk peningkatan. Berdasarkan hasil pengujian akhir, model CHEM memperoleh nilai Test Micro F1 sebesar 0.6667 dan Test Macro F1 sebesar 0.6667, dengan nilai accuracy sebesar 0.5. Hasil ini menunjukkan bahwa model memiliki performa yang cukup baik dalam mengenali entitas anatomi, meskipun masih terdapat ruang untuk peningkatan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image113.png}
+  \caption{Grafik Validation F1-Score per Epoch CHEM}
+  \label{fig:grafik-validation-f1-score-per-epoch-chem}
+\end{figure}
+
+Berdasarkan Gambar 4.15 yang menampilkan grafik validation F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score mengalami peningkatan pada awal pelatihan, meskipun sempat terjadi fluktuasi pada beberapa epoch. Hal ini menunjukkan bahwa model masih dalam proses penyesuaian terhadap pola data.
+
+Seiring bertambahnya epoch, nilai F1-score cenderung stabil dan menunjukkan peningkatan secara bertahap. Model mencapai performa terbaik pada epoch ke-10 dengan nilai F1-score sebesar 0.6365. Secara keseluruhan, grafik ini menunjukkan bahwa model CHEM memiliki kemampuan generalisasi yang cukup baik dan mengalami peningkatan performa hingga akhir proses pelatihan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image69.png}
+  \caption{Training Loss per Epoch CHEM}
+  \label{fig:training-loss-per-epoch-chem}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data terkait entitas kimia.
+
+Setelah itu, nilai loss terus menurun secara bertahap dan stabil hingga epoch terakhir. Penurunan yang konsisten ini menandakan bahwa model memasuki tahap konvergensi dan mampu mengoptimalkan bobot secara efektif. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model CHEM berjalan dengan baik dan stabil tanpa adanya fluktuasi yang signifikan.
+
+Age (AGE)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.934 tagging AGE. Berikut adalah hasi hari proses fine tunning.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image98.png}
+  \caption{Hasil Eksperimen AGE}
+  \label{fig:hasil-eksperimen-age}
+\end{figure}
+
+Berdasarkan Gambar 4.16 dapat dilihat model AGE mendapatkan f1-score 0.7634 dan tingkat accuracy 0.6173. Berikut adalah rincian hasil dari model AGE
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image58.png}
+  \caption{Training Loss per Epoch AGE}
+  \label{fig:training-loss-per-epoch-age}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch pada Gambar 4.17, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data terkait entitas usia.
+
+Setelah itu, nilai loss terus menurun secara bertahap dan relatif stabil hingga epoch terakhir. Penurunan yang konsisten ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran dengan baik. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model AGE berjalan dengan stabil dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image114.png}
+  \caption{Validation Loss per Epoch AGE}
+  \label{fig:validation-loss-per-epoch-age}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch pada Gambar 4.18, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan validation loss berada pada sekitar epoch ke-4.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image65.png}
+  \caption{Validation F1-Score AGE}
+  \label{fig:validation-f1-score-age}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, yang menunjukkan model dengan cepat mampu mempelajari pola data.
+
+Selanjutnya, nilai F1-score cenderung stabil dengan sedikit fluktuasi, dan mencapai performa terbaik pada epoch ke-6 dengan nilai F1-score sebesar 0.7856. Setelah itu, nilai F1-score relatif stabil namun tidak mengalami peningkatan signifikan. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Procedure (PROC)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 2.338 tagging PROC. Berikut hasil dari proses fine tuning.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image117.png}
+  \caption{Hasil Eksperimen PROC}
+  \label{fig:hasil-eksperimen-proc}
+\end{figure}
+
+Berdasarkan Gambar 4.20, dapat dilihat model ini memiliki f1-score 0.5163 dan nilai akurasi 0.348. Berikut rincian hasil dari model PROC
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image108.png}
+  \caption{Training Loss per Epoch PROC}
+  \label{fig:training-loss-per-epoch-proc}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan yang signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data prosedur.
+
+Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch terakhir. Penurunan yang konsisten ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran dengan baik. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model PROC berjalan dengan stabil dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image86.png}
+  \caption{Validation Loss per Epoch PROC}
+  \label{fig:validation-loss-per-epoch-proc}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch pada gambar 4.22, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2 hingga ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan validation loss berada pada sekitar epoch ke-2 hingga ke-3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image93.png}
+  \caption{Validation F1-Score per Epoch PROC}
+  \label{fig:validation-f1-score-per-epoch-proc}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score mengalami peningkatan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data prosedur.
+
+Selanjutnya, nilai F1-score meningkat secara bertahap hingga mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.5116. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Duration (DRTN)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.925 tagging DRTN. Berikut hasil dari proses fine tuning.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image67.png}
+  \caption{Hasil Eksperimen DRTN}
+  \label{fig:hasil-eksperimen-drtn}
+\end{figure}
+
+Berdasarkan Gambar 4.24, dapat dilihat model ini memiliki f1-score 0.6394 dan nilai akurasi 0.4699. Berikut rincian hasil dari model DRTN
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image102.png}
+  \caption{Training Loss per Epoch DRTN}
+  \label{fig:training-loss-per-epoch-drtn}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan yang signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data direction.
+
+Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch terakhir. Penurunan yang konsisten ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran dengan baik. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model DRTN berjalan dengan stabil dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image118.png}
+  \caption{Validation per Epoch DRTN}
+  \label{fig:validation-per-epoch-drtn}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan validation loss berada pada sekitar epoch ke-5.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image60.png}
+  \caption{Validation F1-Score per Epoch DRTN}
+  \label{fig:validation-f1-score-per-epoch-drtn}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score mengalami fluktuasi pada awal pelatihan, yang menunjukkan proses penyesuaian model terhadap pola data.
+
+Seiring bertambahnya epoch, nilai F1-score meningkat dan mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.6630. Setelah itu, nilai F1-score cenderung stabil meskipun terdapat sedikit penurunan pada beberapa epoch. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Direction (DRCN)
+
+Model ini menggunakan dataset 10.000 dataset dengan jumlah tagging sekitar 2.682 kata yang tergagging tag DRCN. Berikut adalah hasil dari proses fine tuning dapat dilihat pada gambar 4.28.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image23.png}
+  \caption{Hasil Eksperimen 1 Tagging DRCN}
+  \label{fig:hasil-eksperimen-1-tagging-drcn}
+\end{figure}
+
+Berdasarkan Gambar 4.28 dapat dilihat bahwa model DRCN pada eksperimen pertama ini mendapatkan hasil hasil akhir nilai f1-Score 0.5577 dengan accuracy 0.3867 dengan epoch terbaik pada epoch ke 7 dengan nilai f1-score 0.6474. Berikut adalah rincian dari training loss, validation, dan f1-score per epoch.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image46.png}
+  \caption{Training Loss per Epoch DRCN}
+  \label{fig:training-loss-per-epoch-drcn}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data.
+
+Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch terakhir. Penurunan yang konsisten ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran dengan baik. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model DRTN berjalan dengan stabil dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image7.png}
+  \caption{Validation Loss per Epoch DRCN}
+  \label{fig:validation-loss-per-epoch-drcn}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan validation loss berada pada sekitar epoch ke-5.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image4.png}
+  \caption{Validation F1-Score DRCN}
+  \label{fig:validation-f1-score-drcn}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score mengalami fluktuasi pada awal pelatihan, yang menunjukkan proses penyesuaian model terhadap pola data. Seiring bertambahnya epoch, nilai F1-score meningkat dan mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.6474. Setelah itu, nilai F1-score cenderung sedikit menurun dan berfluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRCN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Frekuensi (FRKW)
+
+Model FRKW menggunakan 10.000 sama seperti model-model yang lain dengan jumlah tagging FRKW sekitar 2.123 kata pada dataset 10.000. Berikut adalah hasil dari model FRKW.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image16.png}
+  \caption{Hasil Eksperimen 1 Tangging FRKW}
+  \label{fig:hasil-eksperimen-1-tangging-frkw}
+\end{figure}
+
+Berdasarkan Gambar 4.32 dapat dilihat bahwa tagging FRKW memiliki tingkat akurasi yang paling kecil dibandingkan dengan model model yang lain dikarenakan memiliki data yang relatif kecil dibandingkan model model lainnya. model ini memiliki F1-Score 0.3744 dengan accuracy 0.2303. Berikut adalah rincian hasil training dari model FRKW.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image38.png}
+  \caption{Training Loss per Epoch FRKW}
+  \label{fig:training-loss-per-epoch-frkw}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data.
+
+Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch terakhir. Penurunan yang konsisten ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran dengan baik. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model FRKW berjalan dengan stabil dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image54.png}
+  \caption{Validation Loss per Epoch}
+  \label{fig:validation-loss-per-epoch}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model FRKW berdasarkan validation loss berada pada sekitar epoch ke-3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image62.png}
+  \caption{Validation F1-Score per Epoch FRKW}
+  \label{fig:validation-f1-score-per-epoch-frkw}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model FRKW, terlihat bahwa nilai F1-score mengalami peningkatan signifikan setelah beberapa epoch awal, khususnya mulai dari epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model mulai mampu menangkap pola data dengan lebih baik.
+
+Nilai F1-score kemudian terus meningkat hingga mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.4780. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model FRKW mengalami peningkatan performa yang cukup baik dan mencapai kondisi optimal pada pertengahan proses pelatihan.
+
+Berdasarkan hasil dari proses eksperimen 1 dengan melakukan proses fine tuning pretrained model xlm-roberta-base. Dapat disimpulkan bahwa beberapa model seperti DISO, ANAT, CHEM, AGE, PROC dan DRTN memiliki model yang cukup bagus yang memiliki nilai f1-score 0.6 - 0.8 sedangkan model FRKW dan DRCN memiliki score yang kurang bagus yaitu under 0.5. Hal ini dipengaruhi karena model tersebut minim dataset tagging yang memiliki tag kurang dari 3.000 tagging di dataset 10.000. Walaupun demikian model model tersebut tidak mempunyai bias terhadap model lainnya dikarenakan peneliti menggunakan CollaboNET Style dengan kata lain setiap tagging berdiri sendiri tanpa memunculkan bias pada setiap model.
+
+\subsection{Fine Tuning XLM-RoBERTa-base + BiLSTM}
+
+Pada eksperimen kedua, peneliti mencoba untuk menambahkan layers yaitu BiLSTM. BiLSTM sendiri merupakan layers untuk membaca konteks dari 2 arah dari kanan dan kiri. Hal iin digunakan untuk mengurangi ambiguitas pada sebuat kalimat serta menangkap dependency panjang. Berikut adalah pengaturan proses fine tuning menggunakan layers tambahan BiLSTM dapat dilihat pada Gambar 4.36.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image2.png}
+  \caption{Setting XLM-RoBERTa-base + BiLSTM}
+  \label{fig:setting-xlm-roberta-base-bilstm}
+\end{figure}
+
+Untuk setting yang lain tetap sama seperti pada eksperimen pertama. Namun ditambahkan pada pembuatan SequenceTagger ditambahkan layers BiLSTM di dalamnya seperti Gambar 4.36 diatas.Berikut adalah hasil dari proses fine tune + BiLSM pada setiap model.
+
+Disorder (DISO)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata pada 10.000 dataset sekitar 35.414 tagging DISO dengan kata lain sama seperti pada eksperimen pertama. Disini peneliti ingin menguji apakah penambahan layers pada model DISO dapat memperbaiki nilai dari accuracy, recal dan juga f1-score pada model tersebut.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image6.png}
+  \caption{Hasil Eksperimen 2 DISO}
+  \label{fig:hasil-eksperimen-2-diso}
+\end{figure}
+
+Pada Gambar 4.37 dapat dilihat setelah dilakukan penambahan layers BiLSTM pada model DISO nilai dari f1-score dan accuracy mengalami peningkatan walaupun tidak signifikan. Pada eksperimen ini didapatkan nilai f1-score 0.715 dan accuracy 0.5564 lebih bagus daripada eksperimen pertama.Berikut merupakan rincian dari hasil dari model DISO.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image88.png}
+  \caption{Training Loss per Epoch DISO - Eksperimen 2}
+  \label{fig:training-loss-per-epoch-diso-eksperimen-2}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model DISO, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data penyakit.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir, meskipun dengan laju yang semakin landai. Hal ini menandakan bahwa model mulai memasuki tahap konvergensi dan terus menyempurnakan bobotnya. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model DISO berjalan dengan stabil dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image35.png}
+  \caption{Validation Loss per Epoch DISO - Eksperimen 2}
+  \label{fig:validation-loss-per-epoch-diso-eksperimen-2}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model DISO, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DISO berdasarkan validation loss berada pada sekitar epoch ke-3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image68.png}
+  \caption{Validation F1-Score per Epoch DISO Eksperimen 2}
+  \label{fig:validation-f1-score-per-epoch-diso-eksperimen-2}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model DISO, terlihat bahwa nilai F1-score mengalami peningkatan yang cukup signifikan pada awal pelatihan, yang menunjukkan model semakin mampu mengenali pola data dengan baik.
+
+Seiring bertambahnya epoch, nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-8 dengan nilai sebesar 0.7170. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DISO memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada akhir proses pelatihan.
+
+Anatomy (ANAT)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 14.524 tagging ANAT. Dari segi dataset yang digunakan sama seperti pada eksperimen pertama, pada eksperimen ini terdapat penambahan layers BiLSTM yang berfungsi untuk membaca konteks dari kanan dan kiri. Berikut adalah hasil dari proses fine tune + layers BiLSTM pada eksperimen kedua ANAT.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image11.png}
+  \caption{Hasil Eksperimen 2 - ANAT}
+  \label{fig:hasil-eksperimen-2-anat}
+\end{figure}
+
+Pada Gambar 4.41 dapat dilihat bahwa hasil eksperimen model ANAT setelah ditambahkan layers BiLSTM terdapat penurunan sekitar 0.039 f1-score lebih bagus pada model ANAT eksperimen pertama. Berikut adalah rincian hasil model ANAT pada eksperimen kedua.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image52.png}
+  \caption{Training Loss per Epoch - Eksperimen 2 ANAT}
+  \label{fig:training-loss-per-epoch-eksperimen-2-anat}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data anatomi.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model mulai memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model ANAT berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image79.png}
+  \caption{Validation Loss per Epoch - Eksperimen 2 ANAT}
+  \label{fig:validation-loss-per-epoch-eksperimen-2-anat}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2 hingga ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model ANAT berdasarkan validation loss berada pada sekitar epoch ke-2 hingga ke-3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image9.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 2 ANAT}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-2-anat}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model ANAT, terlihat bahwa nilai F1-score mengalami peningkatan yang konsisten sejak awal pelatihan. Hal ini menunjukkan bahwa model semakin mampu mengenali pola data anatomi dengan baik. Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.7773.
+
+Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model ANAT memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Chemical (CHEM)
+
+Pada eksperimen ini menggunakan dataset 10.000 dengan tagging CHEM pada data tersebut sekitar 9.060 tagging sama seperti eksperimen pertama. Hanya menambahkan layers tambahan yaitu BiLSM. Berikut merupakan hasil dari eksperimen kedua pada model CHEM.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image78.png}
+  \caption{Hasil Eksperimen Kedua - CHEM}
+  \label{fig:hasil-eksperimen-kedua-chem}
+\end{figure}
+
+Pada Gambar 4.45 dapat dilihat hasil dari f1-score adalah 0.657 dan accuracy 0.4892 sedangkan pada eksperimen pertama adalah 0.667 dan accuracy 0.5 dari hasil ini nilai f1-score dan accuracy mengalami penurunan namun model memiliki kemampuan untuk membaca konteks dari kanan dan kiri. Berikut adalah rincian hasil dari eksperimen ini.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image51.png}
+  \caption{Training Loss per Epoch - Eksperimen 2 CHEM}
+  \label{fig:training-loss-per-epoch-eksperimen-2-chem}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data entitas kimia.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Hal ini menandakan bahwa model mulai memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model CHEM berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image17.png}
+  \caption{Validation Loss per Epoch - Eksperimen 2 CHEM}
+  \label{fig:validation-loss-per-epoch-eksperimen-2-chem}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model CHEM berdasarkan validation loss berada pada sekitar epoch ke-3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image13.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 2 CHEM}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-2-chem}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score mengalami peningkatan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola data entitas kimia.
+
+Selanjutnya, nilai F1-score meningkat dan cenderung stabil dengan sedikit fluktuasi pada epoch berikutnya. Model mencapai performa terbaik pada epoch ke-8 dengan nilai F1-score sebesar 0.6336. Secara keseluruhan, grafik ini menunjukkan bahwa model CHEM memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan hingga akhir proses pelatihan.
+
+Age (AGE)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.934 tagging AGE masih sama dengan eksperimen pertama. Berikut merupakan hasil dari eksperimen kedua.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image48.png}
+  \caption{Hasil Eksperimen Kedua AGE}
+  \label{fig:hasil-eksperimen-kedua-age}
+\end{figure}
+
+Pada Gambar 4.49 dapat dilihat bahwa hasil f1-score pada eksperimen ini 0.7696 dan test accuracy 0.6255 sedangkan pada eksperimen pertama 0.7634 dan test accuracy 0.6173 pada eksperimen ini model AGE memiliki kenaikan nilai baik dari f1-score maupun test accuracy. Berikut adalah rincian hasil dari eksperimen model CHEM.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image87.png}
+  \caption{Training Loss per Epoch - Eksperimen 2 - AGE}
+  \label{fig:training-loss-per-epoch-eksperimen-2-age}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model AGE, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data usia.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model AGE berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image99.png}
+  \caption{Validation Loss per Epoch - Eksperimen 2 AGE}
+  \label{fig:validation-loss-per-epoch-eksperimen-2-age}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model AGE, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan validation loss berada pada sekitar epoch ke-3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image29.png}
+  \caption{Validation F1-score per Epoch - Eksperimen 2 AGE}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-2-age}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan yang konsisten sejak awal pelatihan. Hal ini menunjukkan bahwa model semakin mampu mengenali pola data usia dengan baik.
+
+Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-10 dengan nilai sebesar 0.7802. Meskipun terdapat sedikit fluktuasi pada beberapa epoch, tren keseluruhan tetap menunjukkan peningkatan performa. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada akhir proses pelatihan.
+
+Procedure (PROC)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 2.338 tagging PROC. Berikut hasil dari proses fine tuning dengan penambahan layers BiLSTM agar model bisa membaca dari dua arah (kiri dan kanan). Berikut merupakan hasil eksperimen kedua model PROC.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image91.png}
+  \caption{Hasil Eksperimen Kedua - PROC}
+  \label{fig:hasil-eksperimen-kedua-proc}
+\end{figure}
+
+Pada Gambar 4.53 mendapatkan nilai f1-score 0.474 dan nilai accuracy 0.3106. Pada eksperimen ini memiliki hasil kurang bagus ketimbang eksperimen pertama yang memiliki hasil nilai f1-score 0.5163 dan nilai akurasi 0.348. Berikut merupakan rincian hasil eksperimen kedua model PROC.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image22.png}
+  \caption{Training Loss per Epoch}
+  \label{fig:training-loss-per-epoch}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data prosedur.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model PROC berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image47.png}
+  \caption{Validation Loss per Epoch}
+  \label{fig:validation-loss-per-epoch-2}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan validation loss berada pada sekitar epoch ke-3 hingga ke-4.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image92.png}
+  \caption{Validation F1-Score per Epoch}
+  \label{fig:validation-f1-score-per-epoch}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, terutama hingga sekitar epoch ke-4, yang menunjukkan model mulai mampu mengenali pola data dengan lebih baik.
+
+Selanjutnya, nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.4732. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Duration (DRTN)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.925 tagging DRTN dengan menggunakan layers tambahan BiLSTM. Berikut merupakan hasil eksperimen kedua model DRTN.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image53.png}
+  \caption{Hasil eksperimen kedua model DRTN}
+  \label{fig:hasil-eksperimen-kedua-model-drtn}
+\end{figure}
+
+Pada Gambar 4.57 dapat dilihat model ini mendapatkan nilai f1-score 0.6171 dan nilai accuracy 0.4462. Pada eksperimen ini memiliki nilai lebih rendah daripada eksperimen pertama pada eksperimen mendapatkan nilai f1-score 0.6394 dan nilai akurasi 0.4699. Berikut adalah rincian dari hasil fine tune eksperimen kedua model DRTN.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image34.png}
+  \caption{Training Loss per Epoch}
+  \label{fig:training-loss-per-epoch-2}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data direction.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model DRTN berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image50.png}
+  \caption{Validation Loss per Epoch}
+  \label{fig:validation-loss-per-epoch-3}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan validation loss berada pada sekitar epoch ke-3 hingga ke-4.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image96.png}
+  \caption{Validation F1-Score per Epoch}
+  \label{fig:validation-f1-score-per-epoch-2}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score mengalami peningkatan yang signifikan pada awal pelatihan, yang menunjukkan model mulai mampu mengenali pola data dengan baik.
+
+Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.6673. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Direction (DRCN)
+
+Model ini menggunakan dataset 10.000 dataset dengan jumlah tagging sekitar 2.682 kata yang tergagging tag DRCN. Berikut adalah hasil dari proses fine tuning dengan penambahan layers BiLSTM dapat dilihat pada gambar 4.61.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image71.png}
+  \caption{Hasil Eksperimen Kedua - DRCN}
+  \label{fig:hasil-eksperimen-kedua-drcn}
+\end{figure}
+
+Pada Gambar diatas dapat dilihat hasil dari eksperimen ini mendapatkan nilai f1-score 0.5361 dan accuracy 0.3662 lebih rendah daripada eksperimen pertama dengan nilai f1-Score 0.5577 dan accuracy 0.3867
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image12.png}
+  \caption{Training Loss per Epoch}
+  \label{fig:training-loss-per-epoch-3}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model DRCN berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image42.png}
+  \caption{Validation Loss per Epoch}
+  \label{fig:validation-loss-per-epoch-4}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
+
+Namun, setelah epoch ke-6, nilai validation loss cenderung meningkat hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan validation loss berada pada sekitar epoch ke-6.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image72.png}
+  \caption{Validation F1-Score per Epoch}
+  \label{fig:validation-f1-score-per-epoch-3}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, kemudian berfluktuasi pada beberapa epoch berikutnya.
+
+Nilai F1-score mencapai performa terbaik pada epoch ke-5 dengan nilai sebesar 0.6107. Setelah itu, nilai F1-score cenderung menurun secara bertahap hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRCN mencapai performa optimal pada pertengahan proses pelatihan, namun mengalami sedikit penurunan performa pada epoch selanjutnya.
+
+FRKW (FRKW)
+
+Model FRKW menggunakan 10.000 sama seperti model-model yang lain dengan jumlah tagging FRKW sekitar 2.123 kata pada dataset 10.000. Berikut adalah hasil dari model FRKW.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image77.png}
+  \caption{Hasil Eksperimen kedua - FRKW}
+  \label{fig:hasil-eksperimen-kedua-frkw}
+\end{figure}
+
+Pada Gambar 4.65 dapat dilihat hasil dari eksperimen model FRKW memiliki nilai f1-score 0.3318 dan accuracy 0.1989, hasil ini memiliki nilai lebih rendah daripada eksperimen sebelumnya dengan nilai f1-score 0.3744 dan accuracy 0.2303. Berikut merupakan rincian dari hasil eksperimen.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image80.png}
+  \caption{Training Loss per Epoch}
+  \label{fig:training-loss-per-epoch-4}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model FRKW berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image64.png}
+  \caption{Validation Loss per Epoch}
+  \label{fig:validation-loss-per-epoch-5}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
+
+Namun, setelah epoch ke-6, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model FRKW berdasarkan validation loss berada pada sekitar epoch ke-6.
+
+Berdasarkan hasil eksperimen kedua pada model DISO hingga FRKW, penambahan lapisan BiLSTM menunjukkan kontribusi dalam meningkatkan kemampuan model untuk memahami konteks secara dua arah, baik dari sisi kiri maupun kanan token. Hal ini berimplikasi pada peningkatan nilai F1-score dan akurasi pada beberapa model. Namun demikian, performa model tidak semata-mata dipengaruhi oleh jumlah label (tagging), melainkan juga oleh distribusi dan keseimbangan data pada masing-masing label. Model dengan jumlah label yang lebih banyak cenderung memiliki kompleksitas yang lebih tinggi, sehingga memerlukan data yang memadai agar dapat mencapai performa optimal, sedangkan jumlah label yang lebih sedikit tidak selalu menjamin peningkatan kinerja model.
+
+\subsection{Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF}
+
+Pada eksperimen ketiga peneliti mencoba untuk menambahkan layers CRF (Conditional Random Field) yang berfungsi sebagai lapisan prediksi akhir yang mempertimbangkan dependensi antar label dalam suatu urutan, sehingga menghasilkan prediksi yang lebih konsisten secara global. Dengan memodelkan probabilitas transisi antar label, CRF mampu meningkatkan kualitas hasil sequence labeling dibandingkan pendekatan yang melakukan klasifikasi token secara independen. Berikut adalah pengaturan proses fine tuning dengan penambahan layers CRF dapat dilihat pada Gambar 4.68.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image105.png}
+  \caption{Pengaturan Penambahan Layers CRF}
+  \label{fig:pengaturan-penambahan-layers-crf}
+\end{figure}
+
+Untuk setting yang lain tetap sama seperti pada eksperimen pertama dan kedua. Namun ditambahkan pada pembuatan SequenceTagger ditambahkan layers CRF di dalamnya seperti Gambar 4.68 diatas. Berikut adalah hasil dari proses fine tune + BiLSM + CRF pada setiap model.
+
+Disorder (DISO)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata pada 10.000 dataset sekitar 35.414 tagging DISO dengan kata lain sama seperti pada eksperimen pertama dan kedua. Disini peneliti ingin menguji apakah penambahan layers CRF pada model DISO dapat memperbaiki nilai dari accuracy, recal dan juga f1-score pada model tersebut.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image10.png}
+  \caption{Hasil Eksperimen 3 - DISO}
+  \label{fig:hasil-eksperimen-3-diso}
+\end{figure}
+
+Pada Gambar 4.69 padat dilihat model DISO dengan penambahan layers BiLSTM dan CRF mendapatkan skor f1 0.7058 dan accuracy 0.5454. Semakin menurun jika dibandingkan dengan eksperimen pertama dan kedua. Berikut merupakan rincian dari proses pembuatan model DISO dengan penambahan layers BiLSTM + CRF.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image44.png}
+  \caption{Training Loss per Epoch - Eksperimen 3 DISO}
+  \label{fig:training-loss-per-epoch-eksperimen-3-diso}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model DISO, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data penyakit.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Hal ini menandakan bahwa model telah memasuki tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model DISO berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image74.png}
+  \caption{Validation Loss per Epoch - Eksperimen 3 DISO}
+  \label{fig:validation-loss-per-epoch-eksperimen-3-diso}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model DISO, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DISO berdasarkan validation loss berada pada sekitar epoch ke-3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image1.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 3 DISO}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-3-diso}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model DISO, terlihat bahwa nilai F1-score mengalami peningkatan yang cukup signifikan pada awal pelatihan, menunjukkan model mulai mampu mengenali pola data dengan baik.
+
+Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.7254. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan pada epoch terakhir. Secara keseluruhan, grafik ini menunjukkan bahwa model DISO memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada akhir proses pelatihan.
+
+Anatomy (ANAT)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 14.524 tagging ANAT. Dari segi dataset yang digunakan sama seperti pada eksperimen pertama dan kedua, pada eksperimen ini terdapat penambahan layers BiLSTM + CRF yang berfungsi untuk membaca konteks dari kanan dan kiri serta validation antar tagging label nya. Berikut adalah hasil dari proses fine tune + layers BiLSTM + CRF pada eksperimen kedua ANAT.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image33.png}
+  \caption{Hasil Eksperimen 3 Model ANAT}
+  \label{fig:hasil-eksperimen-3-model-anat}
+\end{figure}
+
+Pada Gambar 4.73 ini dapat dilihat hasil dari eksperimen ketiga model ANAT yang memiliki skor f1 0.7946 dan accuracy 0.6592. Hasil ini mengalami penurunan nilai f1-score dan juga accuracy jika dibandingkan dengan eksperimen pertama dan juga kedua. Berikut adalah rincian dari proses pembuatan model ANAT pada eksperimen ketiga.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image112.png}
+  \caption{Training Loss per Epoch - Eksperimen 3 ANAT}
+  \label{fig:training-loss-per-epoch-eksperimen-3-anat}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, terutama dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data anatomi.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model telah mencapai tahap konvergensi dan mampu mengoptimalkan proses pembelajaran secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model ANAT berjalan dengan baik dan efektif tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image82.png}
+  \caption{Validation Loss per Epoch - Eksperimen 3 ANAT}
+  \label{fig:validation-loss-per-epoch-eksperimen-3-anat}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
+
+Namun, setelah epoch ke-5, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model ANAT berdasarkan validation loss berada pada sekitar epoch ke-5.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image36.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 3 ANAT}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-3-anat}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model ANAT, terlihat bahwa nilai F1-score meningkat secara konsisten sejak awal pelatihan, menunjukkan kemampuan model yang semakin baik dalam mengenali pola data.
+
+Nilai F1-score mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.7839. Setelah itu, nilai F1-score sedikit menurun pada epoch terakhir, namun masih berada pada tingkat yang relatif tinggi. Secara keseluruhan, grafik ini menunjukkan bahwa model ANAT memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada akhir proses pelatihan.
+
+Chemical (CHEM)
+
+Pada eksperimen ini menggunakan dataset 10.000 dengan tagging CHEM pada data tersebut sekitar 9.060 tagging sama seperti eksperimen pertama. Hanya menambahkan layers tambahan yaitu BiLSM + CRF. Berikut merupakan hasil dari eksperimen ketiga pada model CHEM.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image3.png}
+  \caption{Hasil Eksperimen 3 Model CHEM}
+  \label{fig:hasil-eksperimen-3-model-chem}
+\end{figure}
+
+Pada Gambar 4.77 dapat dilihat hasil dari eksperimen ketiga pembuatan model CHEM yang memiliki skor f1 0.6456 dan accuracy 0.4766. Hasil ini lebih buruk dari eksperimen pertama dan kedua. Berikut merupakan rincian hasil proses pembuatan model CHEM pada eksperimen ketiga.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image97.png}
+  \caption{Training Loss per Epoch - Eksperimen 3 CHEM}
+  \label{fig:training-loss-per-epoch-eksperimen-3-chem}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan yang signifikan pada awal pelatihan, terutama dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data kimia.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model telah mencapai tahap konvergensi dan proses pembelajaran berlangsung secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa training model CHEM berjalan dengan baik tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image111.png}
+  \caption{Validation Loss per Epoch - Eksperimen 3 CHEM}
+  \label{fig:validation-loss-per-epoch-eksperimen-3-chem}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model CHEM berdasarkan validation loss berada pada sekitar epoch ke-3 hingga ke-4.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image5.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 3 CHEM}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-3-chem}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, menunjukkan model mulai mampu mengenali pola data dengan baik.
+
+Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.6487. Setelah itu, nilai F1-score sedikit menurun pada epoch terakhir, namun tetap berada pada tingkat yang relatif stabil. Secara keseluruhan, grafik ini menunjukkan bahwa model CHEM memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada akhir proses pelatihan.
+
+Age (AGE)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.934 tagging AGE masih sama dengan eksperimen pertama dan kedua. Berikut merupakan hasil dari eksperimen ketiga.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image83.png}
+  \caption{Hasil Eksperimen 3 model AGE}
+  \label{fig:hasil-eksperimen-3-model-age}
+\end{figure}
+
+Pada Gambar 4.81 dapat dilihat hasil dari eksperimen ketiga yang mendapatkan nilai f1-skor 0.7493 dan nilai accuracy 0.5991. Nilai ini menurun jika dibandingkan dengan eksperimen pertama dan kedua. Berikut merupakan rincian dari hasil pembuatan model AGE pada eksperimen ketiga.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image66.png}
+  \caption{Training Loss per Epoch - Eksperimen 3 AGE}
+  \label{fig:training-loss-per-epoch-eksperimen-3-age}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model AGE, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data usia.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan laju yang semakin landai. Kondisi ini menandakan bahwa model telah mencapai tahap konvergensi dan proses pembelajaran berlangsung secara stabil. Secara keseluruhan, grafik ini menunjukkan bahwa training model AGE berjalan dengan baik tanpa adanya fluktuasi yang signifikan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image56.png}
+  \caption{Validation Loss per Epoch - Eksperimen 3 AGE}
+  \label{fig:validation-loss-per-epoch-eksperimen-3-age}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model AGE, terlihat bahwa nilai loss mengalami penurunan setelah awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6 hingga ke-7. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
+
+Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan validation loss berada pada sekitar epoch ke-6 hingga ke-7.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image31.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 3 AGE}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-3-age}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan pada awal pelatihan, kemudian berfluktuasi pada beberapa epoch berikutnya.
+
+Nilai F1-score mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.7872. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Procedure (PROC)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 2.338 tagging PROC. Berikut hasil dari proses fine tuning dengan penambahan layers BiLSTM + CRF agar model bisa membaca dari dua arah (kiri dan kanan) dan mengenali label secara independen. Berikut merupakan hasil eksperimen kedua model PROC.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image59.png}
+  \caption{Hasil Eksperimen 3 model PROC}
+  \label{fig:hasil-eksperimen-3-model-proc}
+\end{figure}
+
+Pada Gambar 4.84 dapat dilihat hasil dari eksperimen 3 pada model PROC yang memiliki hasil skor f2 0.4926 dan accuracy 0.3268 yang mengindikasikan penurunan nilai jika dibandingkan dengan hasil eksperimen pertama dan eksperimen kedua. Berikut merupakan rincian hasil dari eksperimen ketiga model PROC.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image8.png}
+  \caption{Training Loss per Epoch - Eksperimen 3 PROC}
+  \label{fig:training-loss-per-epoch-eksperimen-3-proc}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan yang cukup signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model mulai mampu mempelajari pola dasar pada data prosedur.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan tren yang stabil. Penurunan yang konsisten ini menandakan bahwa model telah mencapai tahap konvergensi dan proses pembelajaran berjalan dengan baik. Secara keseluruhan, grafik ini menunjukkan bahwa training model PROC berlangsung secara efektif tanpa adanya fluktuasi yang berarti.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image73.png}
+  \caption{Validation Loss per Epoch - Eksperimen 3 PROC}
+  \label{fig:validation-loss-per-epoch-eksperimen-3-proc}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
+
+Namun, setelah itu nilai validation loss cenderung berfluktuasi dan kemudian meningkat secara konsisten hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan validation loss berada pada sekitar epoch ke-2.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image109.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 3 PROC}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-3-proc}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, menunjukkan bahwa model mulai mampu mengenali pola data dengan baik.
+
+Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-8 dengan nilai sebesar 0.4944. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan hingga akhir proses pelatihan.
+
+Duration (DRTN)
+
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.925 tagging DRTN dengan menggunakan layers tambahan BiLSTM + CRF. Berikut merupakan hasil eksperimen ketigamodel DRTN.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image37.png}
+  \caption{Hasil Eksperimen 3 Model DRTN}
+  \label{fig:hasil-eksperimen-3-model-drtn}
+\end{figure}
+
+Pada Gambar 4.88 dapat dilihat hasil dari eksperimen ketiga model DRTN yang memiliki hasil skor f1 0.6533 dan accuracy 0.4851. Hasil ini mengalami penurunan skor jika dibandingkan dengan eksperimen pertama dan kedua. Berikut merupakan rincian hasil dari eksperimen ketiga model DRTN.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image55.png}
+  \caption{Training Loss per Epoch - Eksperimen 3 DRTN}
+  \label{fig:training-loss-per-epoch-eksperimen-3-drtn}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan yang signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan tren yang stabil. Penurunan yang konsisten ini menandakan bahwa model telah mencapai tahap konvergensi dan proses pembelajaran berjalan dengan baik. Secara keseluruhan, grafik ini menunjukkan bahwa training model DRTN berlangsung secara efektif tanpa adanya fluktuasi yang berarti.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image106.png}
+  \caption{Validation Loss per Epoch - Eksperimen 3 DRTN}
+  \label{fig:validation-loss-per-epoch-eksperimen-3-drtn}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
+
+Namun, setelah epoch ke-4, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan validation loss berada pada sekitar epoch ke-4.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image75.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 3 DRTN}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-3-drtn}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score meningkat secara konsisten pada awal pelatihan, menunjukkan peningkatan kemampuan model dalam mengenali pola data.
+
+Nilai F1-score mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.6813. Setelah itu, nilai F1-score cenderung mengalami sedikit penurunan dan fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+
+Direction (DRCN)
+
+Model ini menggunakan dataset 10.000 dataset dengan jumlah tagging sekitar 2.682 kata yang tergagging tag DRCN. Berikut adalah hasil dari proses fine tuning dengan penambahan layers BiLSTM + CRF dapat dilihat pada Gambar 4.92.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image103.png}
+  \caption{Hasil Eksperimen 3 Model DRCN}
+  \label{fig:hasil-eksperimen-3-model-drcn}
+\end{figure}
+
+Pada Gambar 4.92 dapat dilihat hasil dari eksperimen ketiga model DRCN yang memiliki hasil 0.5363 dan accuracy 0.3664 yang mengindikasikan penurunan nilai performa jika dibandingkan dengan eksperimen pertama dan kedua. Berikut merupakan rincian hasil dari model DRCN pada eksperimen ketiga.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image84.png}
+  \caption{Training Loss per Epoch - Eksperimen 3 DRCN}
+  \label{fig:training-loss-per-epoch-eksperimen-3-drcn}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, terutama dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data.
+
+Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir dengan tren yang stabil. Penurunan yang konsisten ini menandakan bahwa model telah mencapai tahap konvergensi dan proses pembelajaran berjalan dengan baik. Secara keseluruhan, grafik ini menunjukkan bahwa training model DRCN berlangsung secara efektif tanpa adanya fluktuasi yang berarti.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image32.png}
+  \caption{Validation Loss per Epoch - Eksperimen 3 DRCN}
+  \label{fig:validation-loss-per-epoch-eksperimen-3-drcn}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
+
+Namun, setelah epoch ke-5, nilai validation loss cenderung meningkat dengan beberapa fluktuasi hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan validation loss berada pada sekitar epoch ke-5.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image76.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 3 DRCN}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-3-drcn}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, yang menunjukkan peningkatan kemampuan model dalam mengenali pola data.
+
+Nilai F1-score mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.6133. Setelah itu, nilai F1-score cenderung menurun secara bertahap hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRCN mencapai performa optimal pada pertengahan proses pelatihan, namun mengalami sedikit penurunan performa pada epoch selanjutnya.
+
+Frekuensi (FRKW)
+
+Model FRKW menggunakan 10.000 sama seperti model-model yang lain dengan jumlah tagging FRKW sekitar 2.123 kata pada dataset 10.000. Berikut adalah hasil dari model FRKW.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image45.png}
+  \caption{Hasil Eksperimen 3 Model FRKW}
+  \label{fig:hasil-eksperimen-3-model-frkw}
+\end{figure}
+
+Pada Gambar 4.96 dapat dilihat hasil dari eksperimen ketiga model FRKW yang memiliki skor f1 0.1475 dan accuracy 0.0796. Hasil ini mengalami penurunan nilai performa jika dibandingkan dengan eksperimen pertama dan kedua. Berikut merupakan rincian hasil dari eksperimen ketiga model FRKW.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image43.png}
+  \caption{Training Loss per Epoch - Eksperimen 3 FRKW}
+  \label{fig:training-loss-per-epoch-eksperimen-3-frkw}
+\end{figure}
+
+Berdasarkan grafik training loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami penurunan yang sangat signifikan pada awal pelatihan, terutama dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data.
+
+Selanjutnya, nilai loss cenderung menurun hingga epoch-epoch berikutnya, meskipun terdapat sedikit fluktuasi pada beberapa titik. Secara umum, tren penurunan tetap stabil, menandakan bahwa model mampu mencapai konvergensi dengan baik. Secara keseluruhan, proses training model FRKW berjalan cukup efektif meskipun terdapat fluktuasi kecil selama pelatihan.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image100.png}
+  \caption{Validation Loss per Epoch - Eksperimen 3 FRKW}
+  \label{fig:validation-loss-per-epoch-eksperimen-3-frkw}
+\end{figure}
+
+Berdasarkan grafik validation loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami penurunan signifikan pada awal pelatihan, terutama dari epoch 1 ke epoch 2. Penurunan ini menunjukkan bahwa model mulai mampu melakukan generalisasi dengan baik terhadap data validasi.
+
+Nilai validation loss mencapai titik terendah pada sekitar epoch ke-6, yang mengindikasikan performa terbaik model pada data validasi. Setelah itu, nilai loss cenderung meningkat secara bertahap hingga epoch terakhir. Kenaikan validation loss setelah epoch ke-6 menunjukkan adanya indikasi overfitting, di mana model mulai terlalu menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image30.png}
+  \caption{Validation F1-Score per Epoch - Eksperimen 3 FRKW}
+  \label{fig:validation-f1-score-per-epoch-eksperimen-3-frkw}
+\end{figure}
+
+Berdasarkan grafik validation F1-score per epoch untuk model FRKW, terlihat bahwa nilai F1-score pada awal pelatihan masih sangat rendah dan cenderung fluktuatif hingga sekitar epoch ke-6. Hal ini menunjukkan bahwa model belum mampu mengenali pola dengan baik pada tahap awal.
+
+Terjadi peningkatan yang sangat signifikan mulai epoch ke-7, di mana nilai F1-score melonjak drastis. Nilai tertinggi dicapai pada epoch ke-8 dengan F1-score sebesar sekitar 0,2712, yang menunjukkan performa terbaik model pada data validasi. Setelah epoch ke-8, nilai F1-score sedikit menurun dan cenderung stabil, yang mengindikasikan bahwa model mulai mencapai titik optimal dan tidak mengalami peningkatan performa yang signifikan lagi.
+
+Berdasarkan hasil eksperimen kedua pada model DISO hingga FRKW, penambahan lapisan BiLSTM yang dikombinasikan dengan Conditional Random Field (CRF) bertujuan untuk meningkatkan kemampuan model dalam memahami konteks dua arah sekaligus memodelkan dependensi antar label dalam suatu urutan. Secara teoritis, integrasi BiLSTM dan CRF diharapkan mampu menghasilkan prediksi yang lebih konsisten secara global. Namun, hasil eksperimen menunjukkan bahwa performa model BiLSTM+CRF cenderung lebih rendah dibandingkan dengan model lainnya, baik dari segi F1-score maupun akurasi.
+
+Hal ini mengindikasikan bahwa penambahan CRF tidak selalu memberikan peningkatan performa, terutama ketika karakteristik data tidak sepenuhnya mendukung pembelajaran pola transisi antar label secara optimal. Faktor seperti keterbatasan jumlah data, ketidakseimbangan distribusi label, serta kompleksitas model yang meningkat dapat menyebabkan CRF tidak mampu memberikan kontribusi yang signifikan, bahkan berpotensi menurunkan kinerja model. Selain itu, jika dependensi antar label dalam dataset relatif sederhana atau tidak terlalu kuat, maka manfaat penggunaan CRF menjadi kurang optimal dibandingkan pendekatan tanpa CRF.
+
+\subsection{Pembuatan APi Menggunakan FastAPi}
+
+Untuk mengintegrasikan 8 model menjadi 1 output/1 kesatuan response, diperlukan API (Aplication Programming Interface) sebagai jembatan penghubung. Berikut adalah flow data yang ada di APi dijelaskan pada poin-poin dibawah ini :
+
+Setup load semua model ketika startup
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image115.png}
+  \caption{Setup SequenceTagger Load}
+  \label{fig:setup-sequencetagger-load}
+\end{figure}
+
+Dengan menggunakan startup diawal model tidak memerlukan load model setiap ada request baru. Hal ini dapat meningkatkan performa APi dan meringankan latency response yang didapatkan.
+
+Pembuatan endpoint predict untuk menggabungkan semua response dari 8 model tersebut
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image18.png}
+  \caption{Endpoint Predict}
+  \label{fig:endpoint-predict}
+\end{figure}
+
+Berikut adalah kode kode yang memanggil model dengan endpoint /predict dan menggabungkannya menjadi 1 pada di array merged.
+
+Testing Menggunakan Postman
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image70.png}
+  \caption{Testing dengan Postman}
+  \label{fig:testing-dengan-postman}
+\end{figure}
+
+Dengan menggunakan postman proses pengujian dapat berjalan dengan baik dengan response format JSON pada response nya.
+
+\begin{longtblr}[caption={Input dan Output Sistem API}, label={tab:input-dan-output-sistem-api}]{colspec={X X X}, width=\textwidth}
+    Input Text & Output per Model & Output API \\
+    anak saya umur 9 tahun, selama 2 minggu ini anak saya sakit perut terus, sudah saya kasih obat mixagrib namun tidak kunjung sembuh, bisa jarang makan & Model AGE $\rightarrow$ 9 tahun Model DRTN $\rightarrow$ 2 minggu Model ANAT $\rightarrow$ perut Model DISO $\rightarrow$ sakit perut Model CHEM $\rightarrow$ mixagrib Model PROC $\rightarrow$ makan Model DRCN $\rightarrow$ (tidak muncul pada contoh) Model FRKW $\rightarrow$ (tidak muncul pada contoh) & Entitas terdeteksi (gabungan): 1) AGE: 9 tahun 2) DRTN: 2 minggu 3) DISO: sakit perut 4) ANAT: perut 5) CHEM: mixagrib 6) PROC: makan \\
+\end{longtblr}
+
+Output API merupakan hasil akhir dari sistem yang menggabungkan (merge) seluruh entitas yang terdeteksi dari beberapa model NER ke dalam satu keluaran terstruktur. Pada contoh input tersebut, API berhasil mengekstraksi entitas umur (AGE), durasi (DRTN), penyakit/keluhan (DISO), anatomi (ANAT), obat/zat (CHEM), dan proses/aktivitas (PROC). Sementara itu, label DRCN dan FRKW tidak muncul karena pada kalimat uji tidak terdapat informasi yang sesuai untuk kedua kategori tersebut.
+
+Namun dikarenakan APi masih meload model secara bersama sama pada saat startup dan mangsung memanggil 8 model nya dalam 1 proses maka latency ms nya jumping tinggi.
+
+\section{ANALISIS EKSPERIMEN}
+
+Berdasarkan keseluruhan rangkaian eksperimen yang telah dilakukan pada penelitian ini, analisis difokuskan pada evaluasi performa model dalam tiga aspek utama, yaitu konfigurasi arsitektur model, pengaruh penambahan dataset, serta efektivitas penanganan ketidakseimbangan data (data imbalance). Evaluasi dilakukan menggunakan matrix precision, recall, dan F1-score untuk mengukur kemampuan model dalam melakukan ekstraksi entitas medis secara akurat.
+
+\subsection{Analisis Pengaruh Konfigurasi Arsitektur Model}
+
+Hasil eksperimen menunjukkan bahwa variasi konfigurasi arsitektur memberikan pengaruh yang signifikan terhadap performa model. Pada konfigurasi baseline, yaitu fine-tuning model XLM-RoBERTa tanpa penambahan layer, model telah mampu menghasilkan performa yang cukup baik. Hal ini disebabkan oleh kemampuan transformer dalam membangun representasi kontekstual yang kuat, khususnya pada teks berbahasa Indonesia yang bersifat tidak terstruktur.
+
+Namun demikian, penambahan layer Bidirectional Long Short-Term Memory (BiLSTM) menunjukkan peningkatan performa pada beberapa label entitas. BiLSTM mampu menangkap dependensi sekuensial secara dua arah, sehingga model dapat memahami hubungan antar token dalam konteks lokal dengan lebih baik, terutama pada struktur kalimat medis yang kompleks dan tidak baku. Selanjutnya, konfigurasi dengan penambahan Conditional Random Field (CRF) di atas layer BiLSTM menghasilkan performa yang paling optimal dan stabil. CRF berperan dalam memodelkan ketergantungan antar label output, sehingga mampu menghasilkan urutan tag BIO yang lebih konsisten. Dengan demikian, kombinasi XLM-RoBERTa, BiLSTM, dan CRF terbukti efektif dalam meningkatkan kualitas prediksi pada tugas sequence labeling seperti BioNER.
+
+\subsection{Analisis Pengaruh Penambahan Dataset}
+
+Penambahan dataset memberikan dampak positif terhadap peningkatan performa model, khususnya pada nilai recall. Dengan jumlah data yang lebih besar dan beragam, model memiliki kemampuan yang lebih baik dalam mengenali variasi pola entitas medis dalam teks. Meskipun demikian, peningkatan performa tidak terjadi secara merata pada seluruh label. Hal ini disebabkan oleh distribusi data yang tidak seimbang antar entitas. Label dengan frekuensi kemunculan tinggi seperti DISO (Disorder) dan ANAT (Anatomy) menunjukkan performa yang lebih baik dibandingkan label dengan frekuensi rendah seperti DRTN (Duration) dan FRKW (Frequency).
+
+\subsection{Analisis Penanganan Data Imbalance}
+
+Permasalahan ketidakseimbangan data menjadi salah satu faktor utama yang memengaruhi performa model. Untuk mengatasi hal tersebut, penelitian ini menerapkan pendekatan one tagging one model (CollaboNET Style), di mana setiap model dilatih secara khusus untuk satu jenis entitas. Pendekatan ini terbukti efektif dalam:
+
+Mengurangi bias model terhadap kelas dominan
+
+Meningkatkan kemampuan deteksi pada entitas minor
+
+Menurunkan tingkat kesalahan klasifikasi antar label
+
+Selain itu, hasil dari masing-masing model kemudian digabungkan melalui mekanisme merge, sehingga menghasilkan output yang terintegrasi dan tetap konsisten dengan kebutuhan sistem secara keseluruhan
+
+\subsection{Analisis Performa Berdasarkan Jenis Entitas}
+
+Berdasarkan hasil evaluasi, performa model bervariasi pada setiap jenis entitas, yang dipengaruhi oleh beberapa faktor seperti distribusi data, kompleksitas linguistik, dan konteks penggunaan dalam kalimat.
+
+\begin{itemize}[leftmargin=1.27cm, itemsep=0pt, topsep=0pt]
+    \item Entitas utama (DISO, ANAT) memiliki performa tertinggi karena dominasi data dan konteks yang lebih jelas.
+    \item Entitas terapi (CHEM, PROC) memiliki performa yang cukup baik namun fluktuatif akibat ambiguitas konteks.
+    \item Entitas kontekstual (AGE, DRTN, FRKW, DRCN) memiliki performa lebih rendah karena variasi penulisan dan keterbatasan data.
+\end{itemize}
+
+Hal ini menunjukkan bahwa performa model tidak hanya ditentukan oleh arsitektur, tetapi juga oleh karakteristik dataset yang digunakan. Berikut merupakan tabel perbandingan f1-score, recal dan precision dari semua eksperimen.
+
+\subsubsection*{Disorder (DISO)}
+
+Berikut merupakan sajian data f1-score, recall dan precision yang ada pada eksperimen pertama hingga ketiga.
+
+\begin{longtblr}[caption={Hasil Eksperimen DISO}, label={tab:hasil-eksperimen-diso}]{colspec={X X X X}, width=\textwidth}
+    Eksperimen & f1-score & recal & precision \\
+    Eksperimen Pertama (base fine tuning) & 0.7133 & 0.7177 & 0.7089 \\
+    Eksperimen Kedua (fine tuning + BiLSTM) & 0.7150 & 0.7233 & 0.7069 \\
+    Eksperimen Ketiga (fine tuning + BiLSTM + CRF) & 0.7058 & 0.7205 & 0.6917 \\
+\end{longtblr}
+
+Berdasarkan hasil eksperimen pada label Disorder (DISO), performa model menunjukkan dinamika yang relatif kecil namun bermakna ketika dilakukan penambahan arsitektur. Pada eksperimen pertama (base fine-tuning), model menghasilkan F1-score sebesar 0,7133 dengan nilai recall 0,7177 dan precision 0,7089, yang mengindikasikan keseimbangan yang cukup baik antara kemampuan model dalam mendeteksi entitas dan ketepatan prediksi. Ketika dilakukan penambahan lapisan BiLSTM pada eksperimen kedua, terjadi peningkatan F1-score menjadi 0,7150. Peningkatan ini terutama dipengaruhi oleh naiknya nilai recall menjadi 0,7233, meskipun precision sedikit menurun menjadi 0,7069. Hal ini menunjukkan bahwa BiLSTM berkontribusi dalam meningkatkan sensitivitas model terhadap entitas DISO melalui pemahaman konteks dua arah.
+
+Namun demikian, pada eksperimen ketiga dengan penambahan Conditional Random Field (CRF), performa model justru mengalami penurunan dengan F1-score sebesar 0,7058. Meskipun nilai recall tetap relatif tinggi (0,7205), precision menurun cukup signifikan menjadi 0,6917, yang menunjukkan peningkatan jumlah kesalahan prediksi (false positive). Temuan ini mengindikasikan bahwa integrasi CRF pada arsitektur tidak memberikan peningkatan performa untuk label DISO dalam konteks dataset yang digunakan. Secara keseluruhan, konfigurasi fine-tuning dengan BiLSTM pada eksperimen kedua menjadi pendekatan yang paling optimal, karena mampu memberikan keseimbangan terbaik antara recall dan precision serta menghasilkan F1-score tertinggi.
+
+\subsubsection*{Anatomy (ANAT)}
+
+Berikut merupakan sajian data f1-score, recall dan precision yang ada pada eksperimen pertama hingga ketiga.
+
+\begin{longtblr}[caption={Hasil Eksperimen ANAT}, label={tab:hasil-eksperimen-anat}]{colspec={X X X X}, width=\textwidth}
+    Eksperimen & f1-score & recal & precision \\
+    Eksperimen Pertama (base fine tuning) & 0.8079 & 0.7929 & 0.8235 \\
+    Eksperimen Kedua (fine tuning + BiLSTM) & 0.8040 & 0.8047 & 0.8032 \\
+    Eksperimen Ketiga (fine tuning + BiLSTM + CRF) & 0.7946 & 0.7749 & 0.8154 \\
+\end{longtblr}
+
+Berdasarkan hasil eksperimen pada label Anatomy (ANAT), model pada eksperimen pertama (base fine-tuning) menunjukkan performa awal yang cukup tinggi dengan F1-score sebesar 0,8079, recall 0,7929, dan precision 0,8235. Nilai precision yang lebih tinggi dibandingkan recall mengindikasikan bahwa model cenderung lebih konservatif dalam melakukan prediksi, yaitu lebih berhati-hati sehingga menghasilkan lebih sedikit false positive, meskipun ada kemungkinan beberapa entitas tidak terdeteksi.
+
+Pada eksperimen kedua, penambahan lapisan BiLSTM menghasilkan perubahan distribusi performa, di mana recall meningkat menjadi 0,8047, sementara precision sedikit menurun menjadi 0,8032. Meskipun F1-score mengalami sedikit penurunan menjadi 0,8040, model menjadi lebih seimbang antara kemampuan mendeteksi entitas dan ketepatan prediksi. Hal ini menunjukkan bahwa BiLSTM membantu model dalam memahami konteks dua arah, sehingga lebih banyak entitas ANAT yang berhasil dikenali, meskipun dengan konsekuensi peningkatan kecil pada kesalahan prediksi.
+
+Selanjutnya, pada eksperimen ketiga dengan penambahan CRF, performa model kembali menurun dengan F1-score sebesar 0,7946. Penurunan ini terutama dipengaruhi oleh turunnya recall menjadi 0,7749, meskipun precision meningkat kembali ke 0,8154. Kondisi ini menunjukkan bahwa model menjadi lebih selektif dalam prediksi, tetapi mengorbankan kemampuan dalam menangkap entitas secara menyeluruh. Secara keseluruhan, model pada eksperimen pertama tetap menjadi konfigurasi terbaik untuk label ANAT karena menghasilkan F1-score tertinggi, sementara penambahan BiLSTM dan CRF tidak memberikan peningkatan signifikan terhadap performa model.
+
+\subsubsection*{Chemical (CHEM)}
+
+Berikut merupakan sajian data f1-score, recall dan precision yang ada pada eksperimen pertama hingga ketiga.
+
+\begin{longtblr}[caption={Hasil Eksperimen CHEM}, label={tab:hasil-eksperimen-chem}]{colspec={X X X X}, width=\textwidth}
+    Eksperimen & f1-score & recal & precision \\
+    Eksperimen Pertama (base fine tuning) & 0.6667 & 0.7025 & 0.6343 \\
+    Eksperimen Kedua (fine tuning + BiLSTM) & 0.6570 & 0.6796 & 0.6359 \\
+    Eksperimen Ketiga (fine tuning + BiLSTM + CRF) & 0.6456 & 0.6461 & 0.6450 \\
+\end{longtblr}
+
+Berdasarkan hasil eksperimen pada label Chemical (CHEM), model pada eksperimen pertama (base fine-tuning) menunjukkan performa awal dengan F1-score sebesar 0,667, recall 0,7025, dan precision 0,6343. Nilai recall yang lebih tinggi dibandingkan precision mengindikasikan bahwa model cenderung lebih sensitif dalam mendeteksi entitas CHEM, namun masih menghasilkan cukup banyak false positive. Dengan kata lain, model relatif mampu menangkap sebagian besar entitas, tetapi ketepatan prediksinya belum optimal.
+
+Pada eksperimen kedua, penambahan lapisan BiLSTM justru menyebabkan penurunan performa dengan F1-score menjadi 0,6570. Penurunan ini sejalan dengan turunnya recall menjadi 0,6796, sementara precision hanya mengalami peningkatan sangat kecil menjadi 0,6359. Hal ini menunjukkan bahwa kontribusi BiLSTM dalam memahami konteks dua arah tidak memberikan dampak signifikan pada peningkatan kemampuan model dalam mengenali entitas CHEM, bahkan cenderung menurunkan sensitivitas model terhadap entitas tersebut.
+
+Selanjutnya, pada eksperimen ketiga dengan penambahan CRF, performa model kembali menurun dengan F1-score sebesar 0,6456. Nilai recall dan precision menjadi relatif seimbang (masing-masing 0,6461 dan 0,6450), yang menunjukkan bahwa model menjadi lebih netral dalam prediksi, namun dengan performa keseluruhan yang lebih rendah. Kondisi ini mengindikasikan bahwa penambahan CRF tidak mampu meningkatkan kualitas prediksi, baik dari sisi deteksi maupun ketepatan. Secara keseluruhan, konfigurasi terbaik untuk label CHEM terdapat pada eksperimen pertama, karena menghasilkan F1-score tertinggi, sementara penambahan BiLSTM dan CRF tidak memberikan perbaikan performa yang signifikan.
+
+\subsubsection*{Age (AGE)}
+
+Berikut merupakan sajian data f1-score, recall dan precision yang ada pada eksperimen pertama hingga ketiga.
+
+\begin{longtblr}[caption={Hasil Eksperimen AGE}, label={tab:hasil-eksperimen-age}]{colspec={X X X X}, width=\textwidth}
+    Eksperimen & f1-score & recal & precision \\
+    Eksperimen Pertama (base fine tuning) & 0.7634 & 0.7655 & 0.7613 \\
+    Eksperimen Kedua (fine tuning + BiLSTM) & 0.7696 & 0.7836 & 0.7561 \\
+    Eksperimen Ketiga (fine tuning + BiLSTM + CRF) & 0.7493 & 0.7582 & 0.7407 \\
+\end{longtblr}
+
+Berdasarkan hasil eksperimen pada label Age (AGE), model pada eksperimen pertama (base fine-tuning) menunjukkan performa yang cukup stabil dengan F1-score sebesar 0,7634, serta nilai recall 0,7655 dan precision 0,7613 yang relatif seimbang. Keseimbangan ini mengindikasikan bahwa model memiliki kemampuan yang baik dalam mendeteksi entitas sekaligus menjaga ketepatan prediksi tanpa kecenderungan bias yang signifikan terhadap salah satu metrik.
+
+Pada eksperimen kedua, penambahan lapisan BiLSTM menghasilkan peningkatan performa dengan F1-score menjadi 0,7696. Peningkatan ini terutama dipengaruhi oleh kenaikan recall yang cukup signifikan menjadi 0,7836, meskipun precision mengalami penurunan menjadi 0,7561. Hal ini menunjukkan bahwa BiLSTM membantu model dalam memahami konteks dua arah sehingga lebih banyak entitas AGE yang berhasil dikenali, namun dengan konsekuensi meningkatnya potensi false positive.
+
+Selanjutnya, pada eksperimen ketiga dengan penambahan CRF, performa model mengalami penurunan dengan F1-score sebesar 0,7493. Baik recall (0,7582) maupun precision (0,7407) mengalami penurunan dibandingkan eksperimen sebelumnya, yang menunjukkan bahwa integrasi CRF tidak memberikan kontribusi positif terhadap peningkatan performa. Secara keseluruhan, konfigurasi terbaik untuk label AGE terdapat pada eksperimen kedua (fine-tuning + BiLSTM), karena menghasilkan F1-score tertinggi serta meningkatkan kemampuan model dalam mendeteksi entitas meskipun dengan sedikit penurunan pada precision.
+
+\subsubsection*{Procedure (PROC)}
+
+Berikut merupakan sajian data f1-score, recall dan precision yang ada pada eksperimen pertama hingga ketiga.
+
+\begin{longtblr}[caption={Hasil Eksperimen PROC}, label={tab:hasil-eksperimen-proc}]{colspec={X X X X}, width=\textwidth}
+    Eksperimen & f1-score & recal & precision \\
+    Eksperimen Pertama (base fine tuning) & 0.5163 & 0.4762 & 0.5637 \\
+    Eksperimen Kedua (fine tuning + BiLSTM) & 0.4740 & 0.4431 & 0.5095 \\
+    Eksperimen Ketiga (fine tuning + BiLSTM + CRF) & 0.4926 & 0.4845 & 0.5011 \\
+\end{longtblr}
+
+Berdasarkan hasil eksperimen pada label Procedure (PROC), performa model pada eksperimen pertama (base fine-tuning) menunjukkan F1-score sebesar 0,5163 dengan recall 0,4762 dan precision 0,5637. Nilai precision yang lebih tinggi dibandingkan recall mengindikasikan bahwa model cenderung lebih berhati-hati dalam melakukan prediksi, sehingga mampu menjaga ketepatan, namun masih kurang optimal dalam mendeteksi seluruh entitas PROC yang ada.
+
+Pada eksperimen kedua, penambahan lapisan BiLSTM justru menyebabkan penurunan performa yang cukup signifikan dengan F1-score menjadi 0,4740. Penurunan ini dipengaruhi oleh turunnya recall menjadi 0,4431 serta precision menjadi 0,5095. Hal ini menunjukkan bahwa meskipun BiLSTM secara teoritis mampu meningkatkan pemahaman konteks dua arah, pada label PROC kontribusinya tidak efektif, bahkan cenderung menurunkan kemampuan model baik dalam mendeteksi maupun dalam menjaga ketepatan prediksi.
+
+Selanjutnya, pada eksperimen ketiga dengan penambahan CRF, terjadi sedikit perbaikan dibandingkan eksperimen kedua dengan F1-score meningkat menjadi 0,4926. Nilai recall juga meningkat menjadi 0,4845, sementara precision berada pada 0,5011. Meskipun demikian, performa ini belum mampu melampaui hasil pada eksperimen pertama. Secara keseluruhan, konfigurasi terbaik untuk label PROC tetap terdapat pada eksperimen pertama, karena menghasilkan F1-score tertinggi, sementara penambahan BiLSTM dan CRF belum memberikan peningkatan performa yang signifikan.
+
+\subsubsection*{Duration (DRTN)}
+
+Berikut merupakan sajian data f1-score, recall dan precision yang ada pada eksperimen pertama hingga ketiga.
+
+\begin{longtblr}[caption={Hasil Eksperimen DRTN}, label={tab:hasil-eksperimen-drtn}]{colspec={X X X X}, width=\textwidth}
+    Eksperimen & f1-score & recal & precision \\
+    Eksperimen Pertama (base fine tuning) & 0.6394 & 0.6364 & 0.6424 \\
+    Eksperimen Kedua (fine tuning + BiLSTM) & 0.6171 & 0.6288 & 0.6058 \\
+    Eksperimen Ketiga (fine tuning + BiLSTM + CRF) & 0.6533 & 0.6458 & 0.6609 \\
+\end{longtblr}
+
+Berdasarkan hasil eksperimen pada label Duration (DRTN), model pada eksperimen pertama (base fine-tuning) menunjukkan performa awal dengan F1-score sebesar 0,6394, serta nilai recall 0,6364 dan precision 0,6424 yang relatif seimbang. Hal ini mengindikasikan bahwa model memiliki kemampuan yang cukup baik dalam mendeteksi entitas sekaligus menjaga ketepatan prediksi tanpa kecenderungan bias yang signifikan terhadap salah satu metrik.
+
+Pada eksperimen kedua, penambahan lapisan BiLSTM justru menyebabkan penurunan performa dengan F1-score menjadi 0,6171. Penurunan ini dipengaruhi oleh menurunnya precision menjadi 0,6058, meskipun recall hanya sedikit berubah menjadi 0,6288. Hal ini menunjukkan bahwa kontribusi BiLSTM dalam memahami konteks dua arah tidak memberikan dampak positif pada label DRTN, bahkan cenderung meningkatkan kesalahan prediksi (false positive).
+
+Namun demikian, pada eksperimen ketiga dengan penambahan CRF, performa model mengalami peningkatan dengan F1-score tertinggi sebesar 0,6533. Peningkatan ini didukung oleh naiknya recall menjadi 0,6458 dan precision menjadi 0,6609, yang menunjukkan bahwa model mampu meningkatkan kemampuan deteksi sekaligus ketepatan prediksi secara bersamaan. Secara keseluruhan, konfigurasi fine-tuning + BiLSTM + CRF pada eksperimen ketiga menjadi pendekatan yang paling optimal untuk label DRTN, karena memberikan keseimbangan terbaik antara recall dan precision serta menghasilkan F1-score tertinggi.
+
+\subsubsection*{Direction (DRCN)}
+
+Berikut merupakan sajian data f1-score, recall dan precision yang ada pada eksperimen pertama hingga ketiga.
+
+\begin{longtblr}[caption={Hasil Eksperimen DRCN}, label={tab:hasil-eksperimen-drcn}]{colspec={X X X X}, width=\textwidth}
+    Eksperimen & f1-score & recal & precision \\
+    Eksperimen Pertama (base fine tuning) & 0.5577 & 0.5289 & 0.5899 \\
+    Eksperimen Kedua (fine tuning + BiLSTM) & 0.5361 & 0.5372 & 0.5350 \\
+    Eksperimen Ketiga (fine tuning + BiLSTM + CRF) & 0.5363 & 0.5041 & 0.5728 \\
+\end{longtblr}
+
+Berdasarkan hasil eksperimen pada label Duration Condition (DRCN), model pada eksperimen pertama (base fine-tuning) menunjukkan performa awal dengan F1-score sebesar 0,5577, recall 0,5289, dan precision 0,5899. Nilai precision yang lebih tinggi dibandingkan recall mengindikasikan bahwa model cenderung lebih selektif dalam melakukan prediksi, sehingga mampu menjaga ketepatan, namun masih terbatas dalam mendeteksi seluruh entitas DRCN secara menyeluruh.
+
+Pada eksperimen kedua, penambahan lapisan BiLSTM menyebabkan penurunan performa dengan F1-score menjadi 0,5361. Meskipun recall sedikit meningkat menjadi 0,5372, precision mengalami penurunan menjadi 0,5350, sehingga menghasilkan performa yang lebih seimbang namun secara keseluruhan lebih rendah dibandingkan eksperimen pertama. Hal ini menunjukkan bahwa kontribusi BiLSTM dalam meningkatkan pemahaman konteks dua arah belum mampu memberikan peningkatan signifikan pada label DRCN.
+
+Selanjutnya, pada eksperimen ketiga dengan penambahan CRF, F1-score relatif stagnan pada nilai 0,5363. Meskipun precision meningkat kembali menjadi 0,5728, recall justru menurun menjadi 0,5041, yang mengindikasikan bahwa model menjadi lebih konservatif dalam prediksi, tetapi kehilangan kemampuan dalam menangkap entitas secara lebih luas. Secara keseluruhan, konfigurasi terbaik untuk label DRCN tetap terdapat pada eksperimen pertama, karena menghasilkan F1-score tertinggi, sementara penambahan BiLSTM dan CRF tidak memberikan peningkatan performa yang signifikan.
+
+\subsubsection*{Frekuensi (FRKW)}
+
+Berikut merupakan sajian data f1-score, recall dan precision yang ada pada eksperimen pertama hingga ketiga.
+
+\begin{longtblr}[caption={Hasil Eksperimen FRKW}, label={tab:hasil-eksperimen-frkw}]{colspec={X X X X}, width=\textwidth}
+    Eksperimen & f1-score & recal & precision \\
+    Eksperimen Pertama (base fine tuning) & 0.3744 & 0.3619 & 0.3878 \\
+    Eksperimen Kedua (fine tuning + BiLSTM) & 0.3318 & 0.3333 & 0.3302 \\
+    Eksperimen Ketiga (fine tuning + BiLSTM + CRF) & 0.1475 & 0.1524 & 0.1428 \\
+\end{longtblr}
+
+Berdasarkan hasil eksperimen pada label Frequency (FRKW), performa model pada eksperimen pertama (base fine-tuning) tergolong paling tinggi dibandingkan dua eksperimen lainnya, dengan F1-score sebesar 0,3744, recall 0,3619, dan precision 0,3878. Meskipun nilai-nilai tersebut masih relatif rendah dibandingkan label lain, distribusi recall dan precision yang cukup seimbang menunjukkan bahwa model memiliki kemampuan dasar yang moderat dalam mendeteksi dan mengklasifikasikan entitas FRKW.
+
+Pada eksperimen kedua, penambahan lapisan BiLSTM justru menyebabkan penurunan performa yang cukup signifikan dengan F1-score menjadi 0,3318. Penurunan ini terjadi secara konsisten pada recall (0,3333) dan precision (0,3302), yang mengindikasikan bahwa pemanfaatan konteks dua arah melalui BiLSTM tidak memberikan kontribusi positif terhadap peningkatan kinerja model pada label ini. Hal ini dapat mengisyaratkan bahwa karakteristik entitas FRKW tidak terlalu bergantung pada konteks sekuensial yang kompleks.
+
+Penurunan performa yang lebih drastis terlihat pada eksperimen ketiga dengan penambahan CRF, di mana F1-score turun tajam menjadi 0,1475, dengan recall 0,1524 dan precision 0,1428. Kondisi ini menunjukkan bahwa integrasi CRF justru memperburuk kemampuan model secara signifikan, baik dalam mendeteksi maupun dalam menjaga ketepatan prediksi. Secara keseluruhan, konfigurasi terbaik untuk label FRKW tetap terdapat pada eksperimen pertama, sementara penambahan BiLSTM dan CRF tidak hanya gagal meningkatkan performa, tetapi juga menyebabkan degradasi yang cukup besar. Temuan ini mengindikasikan bahwa label FRKW kemungkinan memiliki keterbatasan data atau pola yang sulit dipelajari oleh model dengan arsitektur yang lebih kompleks.
+
+Berdasarkan hasil evaluasi performa model terhadap masing-masing jenis entitas, dapat disimpulkan bahwa kemampuan model BioNER dalam mengenali entitas medis sangat dipengaruhi oleh karakteristik linguistik, kompleksitas konteks, serta distribusi data pada setiap entitas.
+
+Secara umum, entitas yang bersifat utama dan eksplisit secara klinis, seperti DISO (disorder/penyakit) dan ANAT (anatomi), menunjukkan performa yang relatif lebih stabil dan tinggi. Hal ini disebabkan oleh frekuensi kemunculan yang lebih dominan dalam dataset serta pola bahasa yang lebih konsisten, sehingga lebih mudah dipelajari oleh model.
+
+Sebaliknya, entitas yang bersifat kontekstual dan atributif, seperti DRTN (durasi), FRKW (frekuensi), dan DRCN (arah/lokasi relatif), cenderung memiliki performa yang lebih rendah. Kondisi ini dipengaruhi oleh:
+
+\begin{itemize}[leftmargin=1.27cm, itemsep=0pt, topsep=0pt]
+    \item Variasi penulisan yang tinggi dalam bahasa natural.
+    \item Ketergantungan yang kuat terhadap konteks kalimat.
+    \item Jumlah data yang relatif lebih sedikit (data imbalance).
+\end{itemize}
+
+Selain itu, entitas seperti CHEM (obat/zat kimia) dan PROC (tindakan medis) menunjukkan performa yang fluktuatif, yang mengindikasikan bahwa model masih menghadapi tantangan dalam membedakan istilah medis yang memiliki kemiripan semantik atau muncul dalam konteks yang tumpang tindih.
+
+Temuan ini menegaskan bahwa performa model tidak hanya ditentukan oleh arsitektur yang digunakan, tetapi juga oleh:
+
+\begin{itemize}[leftmargin=1.27cm, itemsep=0pt, topsep=0pt]
+    \item Distribusi dan keseimbangan data antar entitas.
+    \item Kejelasan representasi linguistik setiap entitas.
+    \item Kompleksitas konteks kemunculan dalam teks naratif medis.
+\end{itemize}
+
+Dengan demikian, pendekatan one tagging one model (CollaboNET style) yang digunakan dalam penelitian ini menjadi relevan, karena memungkinkan setiap model mempelajari karakteristik spesifik dari satu entitas secara lebih fokus, sehingga dapat mengurangi bias terhadap entitas dominan dan meningkatkan kemampuan generalisasi model pada entitas yang lebih kompleks.
+
+Secara keseluruhan, analisis ini menunjukkan bahwa meskipun model telah mampu mengekstraksi berbagai jenis entitas medis, masih diperlukan optimalisasi lebih lanjut terutama pada entitas kontekstual melalui peningkatan kualitas dataset, penanganan data imbalance, serta eksplorasi arsitektur yang lebih adaptif terhadap variasi bahasa medis non-formal.

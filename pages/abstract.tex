@@ -1,0 +1,38 @@
+%============================================================
+% HALAMAN ABSTRACT
+%============================================================
+\cleardoublepage
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\thispagestyle{fancy}
+
+Telemedicine services generate a large amount of doctor-patient consultation data in
+the form of free-text narratives. This condition makes it difficult to retrieve
+important medical information quickly, such as complaints, anatomical locations,
+medications, procedures, durations, frequencies, directions, and patient age. This
+study aims to apply Biomedical Named Entity Recognition (BioNER) to extract medical
+information from Indonesian consultation conversations.
+
+The dataset used in this study was obtained from health consultation data on the
+HuggingFace platform and consists of approximately 10,000 records. The data were
+annotated using Label Studio with the BIO Tagging scheme for eight medical entities:
+Disorder (DISO), Anatomy (ANAT), Chemical (CHEM), Age (AGE), Procedure (PROC),
+Duration (DRTN), Direction (DRCN), and Frequency (FRKW). The base model used in this
+study was XLM-RoBERTa-base with three experimental scenarios: fine-tuning,
+fine-tuning with BiLSTM, and fine-tuning with BiLSTM and CRF. To address data
+imbalance, this study applied a CollaboNET-style one tagging one model approach and
+merged the outputs of the eight models through a FastAPI-based API.
+
+The evaluation results show that the best-performing configuration differs across
+entities. The best F1-scores were obtained by ANAT at 0.8079, AGE at 0.7696, DISO at
+0.7150, CHEM at 0.6667, DRTN at 0.6533, DRCN at 0.5577, PROC at 0.5163, and FRKW at
+0.3744. Main and explicit entities, such as anatomical and disorder-related entities,
+tend to be more stable, while contextual entities such as frequency and direction are
+still affected by limited data and language variation. Overall, the developed BioNER
+system is able to produce structured medical information extraction, although backend
+optimization is still required to reduce latency and further dataset improvement is
+needed for minority entities.
+
+\vspace{1cm}
+\noindent\textbf{Keywords:} BioNER, medical information extraction, Named Entity
+Recognition, telemedicine, XLM-RoBERTa

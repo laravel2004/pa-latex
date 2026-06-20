@@ -1,0 +1,39 @@
+%============================================================
+% HALAMAN ABSTRAK
+%============================================================
+\cleardoublepage
+\chapter*{ABSTRAK}
+\addcontentsline{toc}{chapter}{ABSTRAK}
+\thispagestyle{fancy}
+
+Layanan telemedicine menghasilkan banyak data konsultasi dokter dan pasien dalam
+bentuk teks naratif bebas. Kondisi ini menyulitkan pengambilan informasi medis penting
+secara cepat, seperti keluhan, lokasi anatomi, obat, tindakan, durasi, frekuensi, arah,
+dan usia pasien. Penelitian ini bertujuan menerapkan Biomedical Named Entity
+Recognition (BioNER) untuk mengekstraksi informasi medis dari percakapan konsultasi
+berbahasa Indonesia.
+
+Dataset yang digunakan berasal dari data konsultasi kesehatan pada platform
+HuggingFace dengan jumlah sekitar 10.000 data. Data dianotasi menggunakan Label
+Studio dengan skema BIO Tagging untuk delapan entitas medis, yaitu Disorder (DISO),
+Anatomy (ANAT), Chemical (CHEM), Age (AGE), Procedure (PROC), Duration (DRTN),
+Direction (DRCN), dan Frequency (FRKW). Model dasar yang digunakan adalah
+XLM-RoBERTa-base dengan tiga skenario eksperimen, yaitu fine-tuning, fine-tuning
+dengan BiLSTM, serta fine-tuning dengan BiLSTM dan CRF. Untuk menangani
+ketidakseimbangan data, penelitian ini menerapkan pendekatan one tagging one model
+bergaya CollaboNET, kemudian menggabungkan keluaran delapan model melalui API
+berbasis FastAPI.
+
+Hasil evaluasi menunjukkan bahwa performa terbaik berbeda pada setiap entitas.
+Nilai F1-score terbaik diperoleh pada ANAT sebesar 0.8079, AGE sebesar 0.7696, DISO
+sebesar 0.7150, CHEM sebesar 0.6667, DRTN sebesar 0.6533, DRCN sebesar 0.5577, PROC
+sebesar 0.5163, dan FRKW sebesar 0.3744. Entitas utama dan eksplisit seperti anatomi
+dan gangguan medis cenderung lebih stabil, sedangkan entitas kontekstual seperti
+frekuensi dan arah masih dipengaruhi keterbatasan data dan variasi bahasa. Secara
+keseluruhan, sistem BioNER yang dibangun mampu menghasilkan ekstraksi informasi medis
+terstruktur, meskipun masih diperlukan optimalisasi backend untuk menurunkan latency
+dan peningkatan dataset pada entitas minor.
+
+\vspace{1cm}
+\noindent\textbf{Kata Kunci:} BioNER, ekstraksi informasi medis, Named Entity
+Recognition, telemedicine, XLM-RoBERTa

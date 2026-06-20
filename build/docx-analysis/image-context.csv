@@ -1,0 +1,122 @@
+image,caption,near_heading,body_index
+image49.png,Gambar 3.5 Arsitektur XLM-RoBERTa + BiLSTM,3.4 Arsitektur Base XLM-RoBERTa,247
+image95.png,Gambar 3.5 Arsitektur XLM-RoBERTa + BiLSTM,3.4 Arsitektur Base XLM-RoBERTa,247
+image40.png,Gambar 3.5 Arsitektur XLM-RoBERTa + BiLSTM,3.4 Arsitektur Base XLM-RoBERTa,247
+image63.png,Gambar 3.5 Arsitektur XLM-RoBERTa + BiLSTM,3.4 Arsitektur Base XLM-RoBERTa,247
+image26.png,Gambar 3.5 Arsitektur XLM-RoBERTa + BiLSTM,3.4 Arsitektur Base XLM-RoBERTa,247
+image57.png,Gambar 3.5 Arsitektur XLM-RoBERTa + BiLSTM,3.4 Arsitektur Base XLM-RoBERTa,247
+image27.png,Gambar 3.6 Arsitektur XLM-RoBERTa + BiLSTM + CRF,3.4 Arsitektur Base XLM-RoBERTa,250
+image81.png,Gambar 3.7 Gambaran Umum Desain Sistem,3.3 DESAIN SISTEM,266
+image61.png,Gambar 3.8 Desain Arsitektur Sistem,3.3 DESAIN SISTEM,269
+image20.png,Gambar 3.9 Desain Sistem Ekstraksi & Diagnosis,3.3 DESAIN SISTEM,272
+image41.png,Gambar 3.10 Use Case Diagram,3.3.1 Use Case Diagram,281
+image90.png,Gambar 3.11 Data Flow Diagram Level 0,3.3.2 Data Flow Diagram,293
+image63.png,Gambar 3.12 Desain Sistem Artificial Intelligence,3.3.3 Desain Sistem Artificial Inteligence,304
+image101.png,Gambar 3.13 Rancangan Antarmuka Login,3.2.4 Rancangan Antarmuka,312
+image14.png,Gambar 3.14 Rancangan Antarmuka Proses Ekstraksi,3.2.4 Rancangan Antarmuka,314
+image25.png,Gambar 3.15 Rancangan Antarmuka Data Pasien,3.2.4 Rancangan Antarmuka,315
+image24.png,Gambar 3.16 Rancangan Antarmuka Detail Desain,3.2.4 Rancangan Antarmuka,316
+image120.png,Gambar 4.1 Tools LabelStudio,4.1.1 Pembuatan Dataset,336
+image39.png,Gambar 4.2 Konfigurasi Train Model,4.1.2 Konfigurasi Model,349
+image15.png,Gambar 4.3 Pembuatan Dataset di Label Studio,4.2 KARAKTERISTIK DATA,360
+image104.png,Gambar 4.4 Setting Fine Tune Model,4.5.1 Fine Tuning XLM-RoBERTa-base,390
+image94.png,Gambar 4.5 Setting Sequence Tagger,4.5.1 Fine Tuning XLM-RoBERTa-base,392
+image107.png,Gambar 4.6 Hasil Eksperimen 1 DISO,4.5.1 Fine Tuning XLM-RoBERTa-base,397
+image116.png,Gambar 4.7 Grafik Training Loss per Epoch DISO,4.5.1 Fine Tuning XLM-RoBERTa-base,399
+image110.png,Gambar 4.8 Grafik Validation Loss per Epoch DISO,4.5.1 Fine Tuning XLM-RoBERTa-base,402
+image119.png,Gambar 4.9 Grafik Validation F1-Score per Epoch DISO,4.5.1 Fine Tuning XLM-RoBERTa-base,406
+image89.png,Gambar 4.10 Hasil Eksperimen ANAT,4.5.1 Fine Tuning XLM-RoBERTa-base,411
+image21.png,Gambar 4.11 Grafik Training Losss per Epoch,4.5.1 Fine Tuning XLM-RoBERTa-base,413
+image28.png,Gambar 4.12 Grafik Validation Loss per Epoch,4.5.1 Fine Tuning XLM-RoBERTa-base,416
+image19.png,Gambar 4.13 Hasil Eksperimen CHEM,4.5.1 Fine Tuning XLM-RoBERTa-base,420
+image85.png,Gambar 4.14 Validation Loss per Epoch CHEM,4.5.1 Fine Tuning XLM-RoBERTa-base,423
+image113.png,Gambar 4.15 Grafik Validation F1-Score per Epoch CHEM,4.5.1 Fine Tuning XLM-RoBERTa-base,425
+image69.png,Gambar 4.15 Training Loss per Epoch CHEM,4.5.1 Fine Tuning XLM-RoBERTa-base,428
+image98.png,Gambar 4.16 Hasil Eksperimen AGE,4.5.1 Fine Tuning XLM-RoBERTa-base,433
+image58.png,Gambar 4.17 Training Loss per Epoch AGE,4.5.1 Fine Tuning XLM-RoBERTa-base,435
+image114.png,Gambar 4.18 Validation Loss per Epoch AGE,4.5.1 Fine Tuning XLM-RoBERTa-base,438
+image65.png,Gambar 4.19 Validation F1-Score AGE,4.5.1 Fine Tuning XLM-RoBERTa-base,441
+image117.png,Gambar 4.20 Hasil Eksperimen PROC,4.5.1 Fine Tuning XLM-RoBERTa-base,446
+image108.png,Gambar 4.21 Training Loss per Epoch PROC,4.5.1 Fine Tuning XLM-RoBERTa-base,448
+image86.png,Gambar 4.22 Validation Loss per Epoch PROC,4.5.1 Fine Tuning XLM-RoBERTa-base,451
+image93.png,Gambar 4.23 Validation F1-Score per Epoch PROC,4.5.1 Fine Tuning XLM-RoBERTa-base,454
+image67.png,Gambar 4.24 Hasil Eksperimen DRTN,4.5.1 Fine Tuning XLM-RoBERTa-base,459
+image102.png,Gambar 4.25 Training Loss per Epoch DRTN,4.5.1 Fine Tuning XLM-RoBERTa-base,461
+image118.png,Gambar 4.26 Validation per Epoch DRTN,4.5.1 Fine Tuning XLM-RoBERTa-base,464
+image60.png,Gambar 4.27 Validation F1-Score per Epoch DRTN,4.5.1 Fine Tuning XLM-RoBERTa-base,467
+image23.png,Gambar 4.28 Hasil Eksperimen 1 Tagging DRCN,4.5.1 Fine Tuning XLM-RoBERTa-base,472
+image46.png,Gambar 4.29 Training Loss per Epoch DRCN,4.5.1 Fine Tuning XLM-RoBERTa-base,474
+image7.png,Gambar 4.30 Validation Loss per Epoch DRCN,4.5.1 Fine Tuning XLM-RoBERTa-base,477
+image4.png,Gambar 4.31 Validation F1-Score DRCN,4.5.1 Fine Tuning XLM-RoBERTa-base,480
+image16.png,Gambar 4.32 Hasil Eksperimen 1 Tangging FRKW,4.5.1 Fine Tuning XLM-RoBERTa-base,484
+image38.png,Gambar 4.33 Training Loss per Epoch FRKW,4.5.1 Fine Tuning XLM-RoBERTa-base,486
+image54.png,Gambar 4.34 Validation Loss per Epoch,4.5.1 Fine Tuning XLM-RoBERTa-base,489
+image62.png,Gambar 4.35 Validation F1-Score per Epoch FRKW,4.5.1 Fine Tuning XLM-RoBERTa-base,492
+image2.png,Gambar 4.36 Setting XLM-RoBERTa-base + BiLSTM,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,498
+image6.png,Gambar 4.37 Hasil Eksperimen 2 DISO,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,502
+image88.png,Gambar 4.38 Training Loss per Epoch DISO - Eksperimen 2,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,504
+image35.png,Gambar 4.39 Validation Loss per Epoch DISO - Eksperimen 2,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,507
+image68.png,Gambar 4.40 Validation F1-Score per Epoch DISO Eksperimen 2,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,510
+image11.png,Gambar 4.41 Hasil Eksperimen 2 - ANAT,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,515
+image52.png,Gambar 4.42 Training Loss per Epoch - Eksperimen 2 ANAT,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,517
+image79.png,Gambar 4.43 Validation Loss per Epoch - Eksperimen 2 ANAT,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,520
+image9.png,Gambar 4.44 Validation F1-Score per Epoch - Eksperimen 2 ANAT,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,523
+image78.png,Gambar 4.45 Hasil Eksperimen Kedua - CHEM,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,528
+image51.png,Gambar 4.46 Training Loss per Epoch - Eksperimen 2 CHEM,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,530
+image17.png,Gambar 4.47 Validation Loss per Epoch - Eksperimen 2 CHEM,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,533
+image13.png,Gambar 4.48 Validation F1-Score per Epoch - Eksperimen 2 CHEM,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,536
+image48.png,Gambar 4.49 Hasil Eksperimen Kedua AGE,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,541
+image87.png,Gambar 4.50 Training Loss per Epoch - Eksperimen 2 - AGE,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,543
+image99.png,Gambar 4.51 Validation Loss per Epoch - Eksperimen 2 AGE,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,546
+image29.png,Gambar 4.52 Validation F1-score per Epoch - Eksperimen 2 AGE,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,549
+image91.png,Gambar 4.53 Hasil Eksperimen Kedua - PROC,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,554
+image22.png,Gambar 4.54 Training Loss per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,556
+image47.png,Gambar 4.55 Validation Loss per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,559
+image92.png,Gambar 4.56 Validation F1-Score per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,562
+image53.png,Gambar 4.57 Hasil eksperimen kedua model DRTN,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,567
+image34.png,Gambar 4.58 Training Loss per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,569
+image50.png,Gambar 4.59 Validation Loss per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,572
+image96.png,Gambar 4.60 Validation F1-Score per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,575
+image71.png,Gambar 4.61 Hasil Eksperimen Kedua - DRCN,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,580
+image12.png,Gambar 4.62 Training Loss per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,582
+image42.png,Gambar 4.63 Validation Loss per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,585
+image72.png,Gambar 4.64 Validation F1-Score per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,588
+image77.png,Gambar 4.65 Hasil Eksperimen kedua - FRKW,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,593
+image80.png,Gambar 4.66 Training Loss per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,595
+image64.png,Gambar 4.67 Validation Loss per Epoch,4.5.2 Fine Tuning XLM-RoBERTa-base + BiLSTM,598
+image105.png,Gambar 4.68 Pengaturan Penambahan Layers CRF,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,604
+image10.png,Gambar 4.69 Hasil Eksperimen 3 - DISO,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,608
+image44.png,Gambar 4.70 Training Loss per Epoch - Eksperimen 3 DISO,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,610
+image74.png,Gambar 4.71 Validation Loss per Epoch - Eksperimen 3 DISO,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,613
+image1.png,Gambar 4.72 Validation F1-Score per Epoch - Eksperimen 3 DISO,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,616
+image33.png,Gambar 4.73 Hasil Eksperimen 3 Model ANAT,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,621
+image112.png,Gambar 4.74 Training Loss per Epoch - Eksperimen 3 ANAT,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,623
+image82.png,Gambar 4.75 Validation Loss per Epoch - Eksperimen 3 ANAT,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,626
+image36.png,Gambar 4.76 Validation F1-Score per Epoch - Eksperimen 3 ANAT,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,629
+image3.png,Gambar 4.77 Hasil Eksperimen 3 Model CHEM,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,634
+image97.png,Gambar 4.78 Training Loss per Epoch - Eksperimen 3 CHEM,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,636
+image111.png,Gambar 4.79 Validation Loss per Epoch - Eksperimen 3 CHEM,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,639
+image5.png,Gambar 4.80 Validation F1-Score per Epoch - Eksperimen 3 CHEM,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,642
+image83.png,Gambar 4.81 Hasil Eksperimen 3 model AGE,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,647
+image66.png,Gambar 4.81 Training Loss per Epoch - Eksperimen 3 AGE,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,649
+image56.png,Gambar 4.82 Validation Loss per Epoch - Eksperimen 3 AGE,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,652
+image31.png,Gambar 4.83 Validation F1-Score per Epoch - Eksperimen 3 AGE,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,655
+image59.png,Gambar 4.84 Hasil Eksperimen 3 model PROC,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,660
+image8.png,Gambar 4.85 Training Loss per Epoch - Eksperimen 3 PROC,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,662
+image73.png,Gambar 4.86 Validation Loss per Epoch - Eksperimen 3 PROC,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,665
+image109.png,Gambar 4.87 Validation F1-Score per Epoch - Eksperimen 3 PROC,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,668
+image37.png,Gambar 4.88 Hasil Eksperimen 3 Model DRTN,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,673
+image55.png,Gambar 4.89 Training Loss per Epoch - Eksperimen 3 DRTN,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,675
+image106.png,Gambar 4.90 Validation Loss per Epoch - Eksperimen 3 DRTN,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,678
+image75.png,Gambar 4.91 Validation F1-Score per Epoch - Eksperimen 3 DRTN,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,681
+image103.png,Gambar 4.92 Hasil Eksperimen 3 Model DRCN,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,686
+image84.png,Gambar 4.93 Training Loss per Epoch - Eksperimen 3 DRCN,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,688
+image32.png,Gambar 4.94 Validation Loss per Epoch - Eksperimen 3 DRCN,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,691
+image76.png,Gambar 4.95 Validation F1-Score per Epoch - Eksperimen 3 DRCN,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,694
+image45.png,Gambar 4.96 Hasil Eksperimen 3 Model FRKW,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,699
+image43.png,Gambar 4.97 Training Loss per Epoch - Eksperimen 3 FRKW,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,701
+image100.png,Gambar 4.98 Validation Loss per Epoch - Eksperimen 3 FRKW,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,704
+image30.png,Gambar 4.99 Validation F1-Score per Epoch - Eksperimen 3 FRKW,4.5.3 Fine Tuning XLM-RoBERTa-base + BiLSTM + CRF,707
+image115.png,Gambar 4.14 Setup SequenceTagger Load,4.5.4 Pembuatan APi Menggunakan FastAPi,715
+image18.png,Gambar 4.15 Endpoint Predict,4.5.4 Pembuatan APi Menggunakan FastAPi,718
+image70.png,Gambar 4.16 Testing dengan Postman,4.5.4 Pembuatan APi Menggunakan FastAPi,721

@@ -1,0 +1,304 @@
+%============================================================
+% BAB 3 -- hasil migrasi otomatis dari buku.docx
+%============================================================
+\chapter{DESKRIPSI SISTEM}
+
+Dalam pengembangan sistem ekstraksi teks medis di Klinik PENS, perancangan yang terstruktur mengenai alur, kebutuhan sistem, dan langkah-langkah yang tepat sangat penting. Oleh karena, dalam proyek akhir ini telah dirancang beberapa model sistem yang memberikan gambaran yang lebih terperinci tentang keseluruhan flow sistem ekstraksi teks medis.
+
+Tujuan penggunaan model-model sistem ini adalah untuk merancang sistem yang dapat dipastikan setiap tahapan proses dapat diidentifikasi dengan jelas, dan meminimalkan potensi kesalahan dalam implementasi. Dengan pendekatan ini, diharapkan sistem yang dihasilkan mampu meningkatkan efisiensi waktu dan memudahkan tim medis untuk mendapatkan informasi medis yang terdapat dalam teks naratif.
+
+\section{DESKRIPSI SOLUSI}
+
+Berdasarkan permasalahan yang telah diidentifikasi, solusi yang dirancang adalah membangun fine-tune model BioNER untuk mengekstraksi teks medis dan juga Web App untuk mengintegrasikan pengguna dengan model yang telah dibuat. Sistem ini dirancang untuk menyelesaikan dua permasalahan utama yang ada, yaitu sebagai berikut :
+
+Membangun sistem Biomedical Named Entity Recognition (BioNER) yang dapat mengenali dan mengekstraksi entitas-entitas medis penting seperti gejala, diagnosis, obat, dan tindakan medis dari percakapan antara dokter dan pasien. Sistem ini dirancang untuk membantu menangkap informasi klinis yang relevan secara otomatis, sehingga dapat mendukung proses dokumentasi medis, pengambilan keputusan secara lebih efisien dan akurat.
+
+Mengkomparasi performa beberapa arsitektur model BioNER melalui proses fine-tuning pada data percakapan medis antara dokter dan pasien, guna memperoleh model dengan akurasi tinggi dan layak digunakan dalam aplikasi dunia nyata. Pendekatan ini melibatkan pelatihan dan evaluasi berbagai arsitektur, untuk mengetahui arsitektur mana yang paling efektif dalam mengenali entitas medis penting seperti gejala, anatomi, dan obat-obatan dalam konteks bahasa alami percakapan.
+
+Adanya penerapan-penerapan tersebut, diharapkan dapat menjadi solusi menyeluruh yang tidak hanya meningkatkan efisiensi kinerja medis untuk membantu menangkap informasi klinis yang relevan secara otomatis.
+
+\section{DESAIN SISTEM MODEL}
+
+Pada penelitian ini, model XLM-RoBERTa-base dipilih sebagai komponen utama karena merupakan model pralatih multilingual yang dirancang untuk menghasilkan representasi kontekstual lintas bahasa secara kuat. Conneau dkk. menjelaskan bahwa XLM-R dilatih dengan pendekatan masked language modeling pada data 100 bahasa dari korpus CommonCrawl berskala besar, dan menunjukkan peningkatan kinerja pada berbagai tugas lintas bahasa, termasuk named entity recognition (NER)\cite{ref14}. Dalam evaluasi mereka, XLM-R mengungguli mBERT pada tugas NER dan menunjukkan performa yang sangat baik pada bahasa-bahasa dengan sumber daya terbatas. Karakteristik ini relevan dengan penelitian ini karena teks medis berbahasa Indonesia termasuk konteks non-Inggris yang masih relatif terbatas sumber dayanya dibandingkan bahasa-bahasa utama yang dominan di NLP.
+
+Pemilihan varian base juga layak secara metodologis karena model ini telah digunakan secara langsung dalam tugas multilingual NER melalui proses fine-tuning. Pada studi MultiCoNER II\cite{ref15}, menggunakan XLM-RoBERTa-base untuk NER multibahasa dan menyatakan bahwa model tersebut sesuai untuk tugas multilingual karena memanfaatkan representasi lintas bahasa dan cakupan lebih dari 100 bahasa. Temuan ini menunjukkan bahwa XLM-RoBERTa-base bukan hanya kuat secara teoritis, tetapi juga telah terbukti operasional sebagai backbone untuk tugas token classification pada skenario multilingual dan low-resource.
+
+Selain itu, penggunaan XLM-RoBERTa-base juga didukung secara tidak langsung oleh studi-studi BioNER pada teks medis nonformal. Purwitasari dkk. menekankan bahwa teks online health consultation (OHC) berbahasa Indonesia cenderung nonformal, panjang, dan sering mengandung istilah medis yang keliru atau berada di luar kosakata baku, sehingga menimbulkan masalah out-of-vocabulary. Dalam studi tersebut, model transformer termasuk XLM-R + fine-tuning menunjukkan hasil yang lebih baik daripada model BiLSTM-based. F1 model transformer mencapai 0,838, sedangkan model BiLSTM-based mencapai 0,732\cite{ref12}. Peneliti juga menyebut bahwa XLM-R dipilih karena telah dilatih pada lebih dari 100 bahasa, memiliki kemampuan cross-lingual encoding, dan memanfaatkan subword tokenization, yang membantu saat menghadapi variasi bentuk kata pada teks OHC. Karena karakteristik data pada penelitian ini serupa, yaitu teks medis berbahasa Indonesia yang kaya variasi istilah dan konteks, maka penggunaan XLM-RoBERTa-base menjadi pilihan yang logis dan kuat secara akademik.
+
+Dukungan tambahan juga datang dari penelitian BioNER berbahasa Indonesia berbasis konsultasi kesehatan online. Abdillah dkk. melaporkan bahwa model BioNER berbasis transformer pada teks konsultasi kesehatan online berbahasa Indonesia memperoleh F1-score 0,7691 dan mengungguli model LSTM. Temuan ini memperkuat argumen bahwa pendekatan transformer lebih sesuai untuk ekstraksi entitas biomedis pada data konsultasi kesehatan Indonesia, sehingga pemilihan XLM-RoBERTa-base dalam penelitian ini dapat dipandang sebagai kelanjutan yang wajar dari arah temuan empiris sebelumnya.
+
+Dengan demikian, pengembangan pada penelitian di sistem ini dilakukan melalui proses fine-tuning terhadap model XLM-RoBERTa-base menggunakan dataset yang telah dianotasi dengan skema entitas medis. Proses fine-tuning ini bertujuan untuk menyesuaikan pengetahuan umum yang telah dipelajari model pada tahap pretraining ke dalam domain yang lebih spesifik, yaitu domain teks medis. Dengan demikian, model diharapkan mampu mengenali pola-pola entitas medis secara lebih akurat, baik dalam bentuk istilah tunggal maupun frasa multi-token.
+
+Dalam perancangannya, penelitian ini tidak hanya menguji satu konfigurasi model, melainkan membandingkan beberapa variasi arsitektur untuk mengetahui konfigurasi yang paling efektif pada tugas ekstraksi entitas medis. Variasi arsitektur yang diuji meliputi fine-tuning XLM-RoBERTa-base tanpa layer tambahan, fine-tuning XLM-RoBERTa-base dengan penambahan BiLSTM, serta fine-tuning XLM-RoBERTa-base dengan penambahan BiLSTM dan CRF. Perbandingan tersebut dilakukan karena masing-masing arsitektur memiliki karakteristik yang berbeda dalam memodelkan dependensi antartoken dan dalam menghasilkan urutan label pada tugas sequence labeling. Berikut adalah rancangan kegiatan eksperimen dan pengetesan model yang akan dilakukan.
+
+Selain membandingkan arsitektur model, penelitian ini juga mempertimbangkan permasalahan ketidakseimbangan distribusi data (data imbalance) pada dataset. Dataset yang digunakan berjumlah sekitar 10.000 data dan terdiri atas 8 jenis tag entitas medis, di mana distribusi setiap tag tidak merata. Perbedaan jumlah kemunculan antar-tag berpotensi menyebabkan model lebih bias terhadap entitas yang dominan dan kurang optimal dalam mengenali entitas yang frekuensinya lebih sedikit. Oleh sebab itu, penelitian ini menerapkan pendekatan one tagging one model (CollaboNET Style), yaitu membangun satu model khusus untuk setiap jenis tag entitas. Pendekatan ini dimaksudkan agar setiap model dapat mempelajari karakteristik satu entitas tertentu secara lebih fokus tanpa terlalu dipengaruhi oleh dominasi kelas lain.
+
+Secara umum, desain sistem model dalam penelitian ini disusun untuk memenuhi dua tujuan utama. Pertama, menentukan konfigurasi arsitektur yang paling optimal untuk tugas ekstraksi entitas medis. Kedua, mereduksi dampak ketidakseimbangan distribusi data antar-entitas melalui pendekatan pemodelan yang lebih terfokus. Dengan desain semacam ini, sistem yang dikembangkan diharapkan tidak hanya memiliki performa yang baik secara kuantitatif, tetapi juga lebih stabil dalam mengenali berbagai jenis entitas medis pada teks masukan.
+
+\subsection{Pembuatan Dataset}
+
+Pembuatan dataset pada penelitian ini dilakukan menggunakan tools Label Studio. Dataset mentah diperoleh dari HuggingFace dengan jumlah sekitar 10.000 data yang berisi narasi percakapan atau keluhan kesehatan dalam bentuk teks bebas. Pada tahap anotasi, peneliti menggunakan skema BIO Tagging (Begin, Inside, Outside) untuk menandai batas awal, lanjutan, dan token di luar entitas. Skema BIO dipilih karena sesuai untuk tugas sequence labeling seperti Named Entity Recognition dan membantu model mengenali posisi entitas secara lebih presisi di dalam kalimat.
+
+Dalam penelitian ini, anotasi dilakukan terhadap delapan jenis entitas, yaitu Disorder (DISO), Anatomy (ANAT), Chemical (CHEM), Age (AGE), Procedure (PROC), Duration (DRTN), Direction (DRCN), dan Frequency (FRKW). Pemilihan delapan tagging tersebut tidak dilakukan secara acak, melainkan disusun berdasarkan kebutuhan representasi informasi klinis yang paling penting pada teks konsultasi dokter dan pasien. Kajian sistematis mengenai clinical named entity recognition menunjukkan bahwa informasi yang paling sering diekstraksi dari teks medis adalah entitas yang berkaitan dengan masalah atau gangguan klinis, tindakan atau penanganan, dan informasi klinis utama lain yang mendukung pengambilan keputusan medis. Temuan ini memperlihatkan bahwa ekstraksi entitas dari teks medis pada dasarnya bertujuan mengubah narasi bebas menjadi informasi klinis terstruktur yang dapat dipakai kembali untuk analisis, dokumentasi, maupun sistem pendukung keputusan.
+
+Tagging DISO dipilih karena mewakili inti keluhan pasien, yaitu gejala, gangguan, atau penyakit yang sedang dialami. Tagging ANAT dipilih karena lokasi anatomi merupakan konteks yang sangat penting dalam interpretasi klinis; keluhan yang sama dapat memiliki arti berbeda ketika muncul pada bagian tubuh yang berbeda. Relevansi entitas penyakit dan anatomi dalam konteks konsultasi kesehatan daring juga tampak pada penelitian BioNER untuk teks online health consultation berbahasa Indonesia, yang menekankan bahwa teks konsultasi sering memuat istilah anatomi dan gejala/penyakit, tetapi ditulis secara tidak formal dan beragam sehingga perlu dianotasi secara khusus.
+
+Tagging CHEM dan PROC dipilih karena keduanya merepresentasikan aspek terapi dan penanganan medis. Entitas obat, zat kimia, maupun tindakan medis penting untuk ditangkap karena memberi konteks mengenai terapi yang sedang, pernah, atau akan dijalani pasien. Dalam literatur clinical information extraction, entitas yang berhubungan dengan pengobatan dan tindakan klinis memang menjadi salah satu fokus utama karena sangat relevan untuk penyusunan ringkasan medis terstruktur.
+
+Selanjutnya, tagging AGE, DRTN, FRKW, dan DRCN dipilih untuk melengkapi konteks klinis dari entitas utama. AGE penting karena usia pasien memengaruhi interpretasi gejala, risiko penyakit, dan pendekatan penanganan. DRTN dipakai untuk menangkap lamanya keluhan berlangsung, karena informasi temporal berperan penting dalam memahami konteks dan makna klinis suatu kondisi. FRKW digunakan untuk mengenali frekuensi munculnya gejala atau penggunaan terapi, yang dalam studi ekstraksi informasi obat termasuk atribut penting yang perlu diidentifikasi bersama entitas utama. Sementara itu, DRCN digunakan untuk menangkap arah atau lateralisasi, seperti kanan, kiri, atas, atau bawah, karena informasi spasial semacam ini penting agar lokasi keluhan tidak kehilangan presisi. Penelitian NLP klinis juga menunjukkan bahwa informasi temporal dan laterality merupakan komponen penting dalam ekstraksi informasi medis dari teks bebas.
+
+Dengan demikian, kedelapan tagging tersebut dipilih karena mampu merepresentasikan struktur informasi klinis yang lebih utuh, yaitu apa gangguannya (DISO), di mana lokasinya (ANAT), bagaimana arah/lateralisasinya (DRCN), pada siapa konteks pasiennya (AGE), obat atau zat apa yang terlibat (CHEM), prosedur medis apa yang berkaitan (PROC), berapa lama keluhan berlangsung (DRTN), dan seberapa sering keluhan atau terapi muncul (FRKW). Kombinasi delapan entitas ini diharapkan membuat dataset yang dibangun tidak hanya kaya secara anotasi, tetapi juga lebih relevan untuk kebutuhan ekstraksi informasi medis pada percakapan konsultasi dokter dan pasien.
+
+\subsection{Pembentukan Model}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image95.png}
+  \caption{Desain Workflow Model BioNER}
+  \label{fig:desain-workflow-model-bioner}
+\end{figure}
+
+Pembentukan model BioNER pada penelitian ini menggunakan arsitektur Transformer. Arsitektur Transformer dipilih karena berdasarkan penelitian sebelumnya arsitektur ini memiliki performa yang baik untuk melakukan pengenalan term BioNER. Selain itu penelitian ini juga melakukan fine tuning dengan menambahkan fully-connected di bagian akhir kedua model pra-latih tersebut, dengan jumlah output tertentu untuk mengoptimalkan hasil pembentukan model. Nantinya setiap model yang akan dibuat akan melewati proses pembentukan sebagai berikut :
+
+Pembagian train dan test data menggunakan hybrid\_stratifed\_sample yang merupakan teknik pengambilan sampel yang menggabungkan prinsip-prinsip stratified sampling dengan pendekatan tambahan untuk memastikan representasi yang optimal dari berbagai kelompok atau strata dalam data. Teknik ini berguna ketika dataset memiliki ketidakseimbangan antar kelompok dan ingin memastikan bahwa setiap terwakili secara proporsional dalam sampel yang dihasilkan.
+
+Melakukan pembentukan model dengan berbagai konfigurasinya untuk melakukan pengaturan train model nya seperti layers, max\_epochs, use\_context, mini\_batch\_size, mini\_batch\_chunk\_size. Hal ini dilakukan untuk mendapatkan komposisi train model yang proporsional.
+
+Perhitungan performa
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image40.png}
+  \caption{Perhitungan Evaluasi Model}
+  \label{fig:perhitungan-evaluasi-model}
+\end{figure}
+
+Perhitungan performa menggunakan metrik seperti precision, recall, dan f1-score untuk menilai performa model. Precision mengukur proporsi prediksi yang benar dibandingkan dengan total prediksi untuk suatu kelas, sehingga menunjukkan seberapa akurat prediksi model untuk kelas tersebut. Recall atau sensitivitas mengukur seberapa baik model dalam mendeteksi semua contoh positif sebenarnya, atau dengan kata lain, seberapa banyak dari total positif yang berhasil dikenali oleh model. F1 Score adalah rata-rata harmonis antara precision dan recall yang memberikan keseimbangan antara keduanya, terutama ketika terjadi ketidakseimbangan kelas.
+
+\subsection{CollaboNET Style}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image63.png}
+  \caption{Desain Sistem Artificial Intellegence}
+  \label{fig:desain-sistem-artificial-intellegence}
+\end{figure}
+
+Pada penelitian ini, pendekatan bergaya CollaboNet dipilih karena tugas Biomedical Named Entity Recognition (BioNER) yang dikerjakan tidak hanya menuntut model untuk mengenali batas entitas, tetapi juga membedakan beberapa jenis entitas medis yang memiliki kedekatan makna dan sering muncul dalam konteks kalimat yang sama. CollaboNet dikembangkan untuk mengatasi dua persoalan utama pada BioNER, yaitu keterbatasan data beranotasi untuk tiap jenis entitas dan tingginya kesalahan klasifikasi akibat istilah biomedis yang ambigu atau memiliki lebih dari satu kemungkinan makna. Melalui mekanisme kolaborasi antar model, setiap model diposisikan sebagai "ahli" pada entitas tertentu, lalu memanfaatkan informasi dari model lain untuk menekan false positive dan kesalahan antar kelas. Karakteristik tersebut menjadikan pendekatan bergaya CollaboNet relevan untuk penelitian ini, karena sistem yang dibangun harus mengenali delapan tag sekaligus, yaitu DISO, ANAT, CHEM, AGE, FRKW, PROC, DRTN, dan DRCN.
+
+Pemilihan pendekatan ini juga sesuai dengan karakteristik data penelitian, yaitu sekitar 10.000 data percakapan konsultasi kesehatan yang bersifat naratif dan tidak terstruktur. Pada teks konsultasi daring, pasien umumnya menyampaikan keluhan menggunakan bahasa yang bervariasi, tidak selalu formal, dan sering mencampurkan istilah umum dengan istilah medis. Penelitian BioNER pada teks konsultasi kesehatan online berbahasa Indonesia menunjukkan bahwa domain ini memang memiliki tantangan tersendiri karena memerlukan representasi entitas medis yang baik, sementara ketersediaan data latih berlabel masih terbatas. Dalam kondisi seperti ini, pendekatan yang memecah fokus pembelajaran menjadi model-model yang lebih spesifik per entitas menjadi lebih masuk akal, karena masing-masing model dapat mempelajari pola linguistik dan konteks klinis secara lebih terarah.
+
+Selain itu, penggunaan delapan tag pada penelitian ini memperbesar kemungkinan terjadinya konflik klasifikasi antar entitas jika seluruh entitas dipelajari secara seragam oleh satu model tunggal. Sebagai contoh, entitas DISO sering muncul berdekatan dengan ANAT, sedangkan CHEM dan PROC sering berkaitan dalam konteks terapi atau tindakan medis. Di sisi lain, AGE, DRTN, FRKW, dan DRCN berperan sebagai atribut kontekstual yang memperkaya makna klinis, tetapi justru dapat menimbulkan kebingungan jika tidak dipelajari secara cukup spesifik. Literatur yang meninjau perkembangan BioNER menunjukkan bahwa pendekatan multi-task efektif untuk menangani keterbatasan dataset multi-entitas, tetapi juga menegaskan bahwa tidak semua tugas saling menguntungkan; konflik antar tugas dapat menurunkan performa, dan hasil keluaran tiap entitas sering tetap memerlukan tahap integrasi lanjutan. Oleh sebab itu, gaya CollaboNet menjadi pilihan yang sesuai karena memberikan ruang bagi spesialisasi per tag sekaligus tetap memungkinkan integrasi hasil pada tahap akhir.
+
+Dengan demikian, penggunaan CollaboNET Style pada penelitian ini didasarkan pada kebutuhan untuk menyeimbangkan tiga aspek utama, yaitu spesialisasi pembelajaran untuk tiap entitas, pengurangan kesalahan klasifikasi antar tag, dan kemudahan penggabungan hasil ekstraksi menjadi satu keluaran yang utuh. Pendekatan ini sangat sesuai untuk penelitian dengan delapan tag medis dan data konsultasi berjumlah sekitar 10.000, karena memungkinkan setiap model fokus pada karakteristik entitasnya masing-masing tanpa kehilangan tujuan akhir, yaitu menghasilkan ekstraksi informasi medis yang lebih akurat, lebih kontekstual, dan lebih siap digunakan pada sistem nyata. Secara metodologis, penelitian ini tidak harus mengadopsi seluruh arsitektur asli CollaboNet secara identik, tetapi mengadaptasi prinsip utamanya, yaitu membangun beberapa model spesialis yang saling melengkapi agar performa BioNER meningkat pada skenario multi-entitas.
+
+\subsection{Skema Eksperimen}
+
+Pada penelitian ini, peneliti menggunakan tiga skema eksperimen utama untuk membandingkan performa model dalam melakukan ekstraksi entitas medis pada teks konsultasi dokter dan pasien. Ketiga eksperimen tersebut dirancang secara bertahap dengan tujuan untuk mengetahui pengaruh penambahan komponen arsitektur terhadap kemampuan model dalam mengenali entitas medis. Model dasar yang digunakan pada seluruh eksperimen adalah XLM-RoBERTa, karena model ini memiliki kemampuan representasi multibahasa yang baik dan sesuai untuk teks berbahasa Indonesia. Adapun tiga eksperimen yang dilakukan adalah sebagai berikut.
+
+Fine-Tunning Pretrained Model XLM-RoBERTa
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image26.png}
+  \caption{Arsitektur Base XLM-RoBERTa}
+  \label{fig:arsitektur-base-xlm-roberta}
+\end{figure}
+
+Pada eksperimen pertama, peneliti melakukan pelatihan model pretrained XLM-RoBERTa dengan metode fine-tuning secara langsung pada dataset yang telah dianotasi. Pada skema ini, keluaran representasi dari XLM-RoBERTa langsung digunakan untuk proses klasifikasi token ke dalam label BIO yang telah ditentukan. Eksperimen ini bertujuan untuk menjadikan XLM-RoBERTa sebagai baseline model, sehingga performanya dapat dijadikan acuan awal sebelum dilakukan penambahan layer lain.
+
+Fine-Tunning Pretrained Model XLM-RoBERTa + BiLSTM
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image57.png}
+  \caption{Arsitektur XLM-RoBERTa + BiLSTM}
+  \label{fig:arsitektur-xlm-roberta-bilstm}
+\end{figure}
+
+Pada eksperimen kedua, peneliti menambahkan layer BiLSTM (Bidirectional Long Short-Term Memory) setelah keluaran dari XLM-RoBERTa. Penambahan BiLSTM bertujuan untuk memperkuat kemampuan model dalam menangkap hubungan urutan token dari arah kiri ke kanan maupun kanan ke kiri. Dengan demikian, model diharapkan mampu memahami konteks lokal antar kata secara lebih baik, terutama pada kalimat medis yang memiliki struktur tidak baku dan bervariasi. Eksperimen ini dilakukan untuk mengetahui apakah penambahan BiLSTM dapat meningkatkan performa model dibandingkan penggunaan XLM-RoBERTa saja.
+
+Fine-Tunning Pretrained Model XLM-RoBERTa + BiLSTM + CRF
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image27.png}
+  \caption{Arsitektur XLM-RoBERTa + BiLSTM + CRF}
+  \label{fig:arsitektur-xlm-roberta-bilstm-crf}
+\end{figure}
+
+Pada eksperimen ketiga, peneliti menambahkan layer CRF (Conditional Random Field) di atas layer BiLSTM. Pada skema ini, XLM-RoBERTa berfungsi sebagai ekstraktor fitur kontekstual, BiLSTM berfungsi untuk mempelajari hubungan sekuensial antar token, sedangkan CRF berfungsi untuk memodelkan ketergantungan antar label output. Penggunaan CRF dinilai penting dalam tugas sequence labeling seperti NER karena dapat membantu model menghasilkan urutan tag BIO yang lebih konsisten, misalnya mencegah munculnya label I-ENTITY tanpa didahului oleh B-ENTITY yang sesuai. Eksperimen ini bertujuan untuk mengetahui apakah kombinasi XLM-RoBERTa, BiLSTM, dan CRF mampu memberikan performa terbaik dibandingkan dua eksperimen sebelumnya.
+
+\section{DESAIN SISTEM}
+
+Dalam penelitian ini, Sistem ekstraksi teks medis dikembangkan berbasis Web App yang menggunakan Flutter Dart, dengan pembentukan model BioNER menggunakan python dengan cara fine-tuning model yang sudah ada, dan menggunakan Django untuk pembuatan Application Programming Interface (API) serta menggunakan MySQL untuk database servernya. Berikut ini adalah visualisasi dari desain sistem yang digunakan.
+
+Peneliti mengembangkan sistem berbasis Web App dengan beberapa pertimbangan sebagai berikut :
+
+Dalam konteks telemedicine, Dokter dan pasien tidak harus di rumah sakit, klinik yang menyediakan akses komputer ataupun laptop.
+
+Web base jika digunakan untuk Web App walaupun sudah responsive tetap saja kurang bagus dan memungkinkan user tidak melihat semua fitur yang ada pada sistem.
+
+Rekam medis merupakan sebuah data yang sensitif jika terjadi kebocoran kepada pihak yang tidak bertanggung jawab, dengan menggunakan Web App hal ini dapat diatasi dengan menggunakan keamanan tambahan seperti fingerprint ataupun face recognition.
+
+Adanya pertimbangan tersebut, pengembangan sistem berbasis Web App dinilai lebih tepat dibandingkan sistem berbasis web. Aplikasi web memungkinkan pengguna, baik dokter maupun pasien, untuk mengakses dan memanfaatkan sistem dari mana saja dan kapan saja tanpa harus bergantung pada perangkat komputer. Hal ini sangat relevan dalam praktik telemedicine yang fleksibel dan seringkali berlangsung di luar lingkungan fasilitas kesehatan formal.
+
+Selain itu, antarmuka aplikasi Web App dapat dirancang secara khusus untuk memaksimalkan keterbacaan, interaktivitas, dan kenyamanan pengguna di layar kecil. Berbeda dengan sistem berbasis web yang meskipun bersifat responsive, tetap memiliki keterbatasan dalam memberikan pengalaman pengguna yang optimal di perangkat smartphone, terutama dalam menampilkan hasil ekstraksi entitas medis yang kompleks dan panjang.
+
+Lebih jauh, penggunaan aplikasi Web App juga memberikan keuntungan signifikan dalam aspek keamanan dan privasi data. Mengingat rekam medis termasuk dalam kategori informasi sangat sensitif, maka dibutuhkan proteksi tambahan yang kuat. Platform Web App mendukung implementasi otentikasi biometrik seperti fingerprint dan face recognition, yang tidak hanya meningkatkan keamanan data tetapi juga memberikan kenyamanan bagi pengguna dalam proses login.
+
+Dengan demikian, pemilihan platform Web App bukan hanya berdasarkan pertimbangan teknis semata, tetapi juga menjawab kebutuhan fungsional, keamanan, dan kenyamanan dalam penggunaan sistem ekstraksi informasi medis berbasis BioNER di era digital saat ini.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image81.png}
+  \caption{Gambaran Umum Desain Sistem}
+  \label{fig:gambaran-umum-desain-sistem}
+\end{figure}
+
+Gambar 3.7 diatas merupakan desain sistem secara keseluruhan yang digunakan pada sistem ekstraksi teks percakapan antara dokter dan pasien. Gambar ini mempresentasikan arsitektur aplikasi secara general dengan teknologi-teknologi yang digunakan seperti Laravel digunakan untuk membuat web yang kompatibel, FastAPi Framework by Python digunakan untuk keperluan API sebagai penyambung antara basis data dan model BioNER dengan aplikasi Web App. Serta MySQL sebagai basis data dan Model BioNER yang dirancang dengan cara fine-tuning model dengan bahasa pemrograman python.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image61.png}
+  \caption{Desain Arsitektur Sistem}
+  \label{fig:desain-arsitektur-sistem}
+\end{figure}
+
+Gambar 3.8 diatas merupakan desain arsitektur yang menggambarkan arsitektur keseluruhan dari sistem ekstraksi teks medis. Desain diatas menggambarkan proses yang terjadi antara tiap entitas. Diagram diatas adalah diagram yang mengilustrasikan arsitektur sistem yang terkait dengan pengembangan aplikasi Web.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image20.png}
+  \caption{Desain Sistem Ekstraksi \& Diagnosis}
+  \label{fig:desain-sistem-ekstraksi-diagnosis}
+\end{figure}
+
+Pada Gambar 3.9 ditunjukkan bahwa rancangan yang dibangun pada penelitian ini merupakan bagian dari sistem besar end-to-end yang memproses teks naratif pasien (unstructured text) hingga menghasilkan informasi diagnosis. Secara umum, sistem besar tersebut dipisahkan menjadi dua komponen utama agar lebih terstruktur dan mudah dikembangkan, yaitu: Sistem Ekstraksi Teks Medis dan Sistem Diagnosis Penyakit. Pada penelitian ini, peneliti berfokus pada perancangan dan pembangunan Sistem Ekstraksi Teks Medis sebagai tahap awal untuk mengubah narasi bebas menjadi informasi medis terstandarisasi, sedangkan Sistem Diagnosis Penyakit dirancang dan dibangun oleh rekan penelitian yang memanfaatkan hasil ekstraksi tersebut sebagai masukan untuk menentukan diagnosis.
+
+Alur dimulai ketika user memasukkan keluhan atau deskripsi kondisi kesehatan dalam bentuk teks naratif bebas ke dalam aplikasi. Input ini kemudian dikirim ke API Ekstraksi Teks Medis. Pada sisi ekstraksi, terdapat komponen Proxy ML NLP (Bioner) yang berperan sebagai penghubung antara sistem aplikasi dan pemrosesan NLP, sehingga proses ekstraksi dapat dilakukan secara terkontrol (misalnya untuk pengaturan request, validasi format input, serta konsistensi keluaran). Setelah itu, teks diproses oleh layanan ekstraksi untuk menghasilkan entitas/atribut medis yang relevan. Pada desain ini, proses ekstraksi dipetakan ke delapan klasifikasi entitas, yaitu ANAT, PROC, CHEM, FRKW, DISO, DRCN, DRTN, dan AGE. Masing-masing klasifikasi merepresentasikan tipe informasi medis yang berbeda; misalnya ANAT merekam bagian anatomi, DISO menggambarkan keluhan/penyakit, CHEM mencatat obat atau zat kimia, DRTN merepresentasikan durasi, FRKW menggambarkan frekuensi kejadian, dan seterusnya. Pemisahan ini membuat informasi yang semula bercampur dalam narasi bebas menjadi lebih terstruktur dan dapat digunakan sebagai fitur yang lebih jelas pada tahap berikutnya.
+
+Untuk mengelola keluaran setiap klasifikasi, sistem menyediakan layanan-layanan ekstraksi per kelas (Service ANAT, Service DISO, Service CHEM, Service PROC, Service DRCN, Service AGE, Service DRTN, Service FRKW) yang menghasilkan respons ekstraksi sesuai kategorinya. Hasil dari tiap layanan kemudian dikumpulkan melalui komponen Merge Service API Response, yaitu mekanisme penggabungan keluaran agar menjadi satu respons yang utuh dan konsisten. Pada tahap ini, keluaran ekstraksi tidak lagi berupa potongan informasi terpisah, melainkan berubah menjadi paket data terstruktur yang merangkum seluruh hasil identifikasi entitas medis dari narasi pasien. Dengan adanya proses penggabungan (merge), integrasi ke sistem lain menjadi lebih mudah karena sistem diagnosis tidak perlu memanggil banyak layanan satu per satu, melainkan cukup menerima satu payload ekstraksi yang sudah rapi.
+
+Selanjutnya, hasil ekstraksi terstruktur tersebut diteruskan ke Sistem Diagnosis Penyakit. Pada konteks desain ini, sistem diagnosis memanfaatkan informasi yang telah diklasifikasikan untuk mempermudah proses penentuan diagnosis, karena data yang diterima sudah memiliki pemetaan kategori yang jelas (contoh: bagian tubuh, gejala/penyakit yang disebutkan, obat yang dikonsumsi, durasi dan frekuensi keluhan, serta informasi usia). Dengan kata lain, peran Sistem Ekstraksi Teks Medis adalah menyediakan representasi medis yang lebih "siap pakai" dari teks naratif sehingga proses diagnosis dapat lebih fokus pada analisis berbasis fitur medis, bukan lagi pada pemahaman teks mentah. Tahap akhir dari alur ini adalah keluaran dari Sistem Diagnosis Penyakit yang dikembalikan kepada user sebagai hasil diagnosis dari sistem besar.
+
+Melalui pembagian tanggung jawab seperti pada Gambar 3.5, desain sistem menjadi lebih modular: perubahan atau peningkatan pada metode ekstraksi (misalnya penyesuaian model NLP atau penambahan aturan ekstraksi) dapat dilakukan tanpa harus mengubah sistem diagnosis secara langsung, begitu pula sebaliknya. Dengan demikian, rancangan ini tidak hanya mendukung alur end-to-end dari narasi hingga diagnosis, tetapi juga mendukung pengembangan dan pemeliharaan sistem yang lebih terarah karena fungsi ekstraksi dan fungsi diagnosis dipisahkan secara jelas sesuai perannya masing-masing.
+
+\subsection{Use Case Diagram}
+
+Use Case Diagram adalah jenis diagram yang digunakan untuk menggambarkan fungsionalitas sebuah sistem dari perspektif pengguna. Diagram ini menunjukkan interaksi / pengguna pada sistem dalam beberapa studi kasus. Dalam pembuatan sistem ekstraksi teks medis ini, Use Case Diagram digunakan untuk mengidentifikasi dan mendokumentasikan kebutuhan serta memberikan gambaran yang jelas bagaimana user akan berinteraksi dengan sistem ekstraksi teks ini.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image41.png}
+  \caption{Use Case Diagram}
+  \label{fig:use-case-diagram}
+\end{figure}
+
+Pada gambar diatas terdapat satu user dan tiga service yang berbeda yaitu aplikasi Web untuk memvisualisasi model BioNER untuk berinteraksi dengan user, service model bertujuan untuk mendapatkan hasil dari input yang diberikan user dan satu lagi yaitu service database untuk menyimpan hasil yang diberikan dari service model BioNER. berikut penjelasan detail :
+
+Aplikasi Web
+
+Aplikasi Web bertujuan untuk memvisualisasi model BioNER agar dapat berinteraksi boleh user. Aplikasi Web ini memudahkan user untuk mendapatkan informasi medis yang dikeluarkan dari model BioNER. Dengan Aplikasi ini users dapat melihat histori dan juga menggenerate informasi keluhan pasien menjadi ekstraksi teks yang sudah diklasifikasikan beberapa entitas medis.
+
+Database Service
+
+Database Service bertujuan untuk menyimpan hasil-hasil ekstraksi informasi keluhan medis pasien yang sudah berhasil diekstraksi dari service model BioNER. Hal ini sangat penting untuk meyimpan hasill dari ekstraksi tersebut karena dengan menyimpan data hasil dari model BioNER user dapat melihat hasil ekstraksi terdahulu tanpa melakukan generate ulang.
+
+Model BioNER Service
+
+Model BioNER Service merupakan service utama yang ada dalam ekstraksi teks medis. Model BioNER dibuat dari fine-tuning dari beberapa model yang sudah ada dengan beberapa penyesuaian agar mendapatkan tingkat akurasi yang tinggi dan sudah dirancang untuk kebutuhan ekstraksi teks medis dengan beberapa label label yang sudah train. Dengan penyesuaian-penyesuaian tersebut diharapkan dapat membantu user untuk mengidentifikasi masalah dari keluhan pasien yang sudah diekstraksi dan mengklasifikasikan berdasarkan label-label yang sudah disediakan dalam model tersebut.
+
+Secara garis besar, diagram gambar 3.10 diatas menunjukkan bahwa semua service saling berinteraksi sesuai proporsi setiap service untuk memudahkan user untuk mempercepat proses kerja tim medis dalam mendiagnosa penyakit pasien karena tim medis tidak perlu lagi untuk mengidentifikasi gejala-gejala yang muncul dalam sebuah percakapan antara dokter dan pasien secara manual. Dengan memanfaatkan model yang sudah dibuat oleh peneliti diharapkan agar user / tim medis dapat mendapatkan informasi medis dari sebuah teks naratif pasien yang diberikan.
+
+\subsection{Data Flow Diagram}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image90.png}
+  \caption{Data Flow Diagram Level 0}
+  \label{fig:data-flow-diagram-level-0}
+\end{figure}
+
+Gambar 3.11 diatas merupakan data flow diagram (level 0) dari "Penerapan BioNER untuk Ekstraksi Informasi Medis pada Percakapan Konsultasi Dokter dan Pasien" yang menggambarkan aliran data dan proses utama dalam sistem tersebut. Diagram ini memperlihatkan tiga service utama yaitu Model BioNER, REST API / Databases Service, serta Web App yang saling berinteraksi. Proses utama yang terjadi dalam sistem adalah sebagai berikut :
+
+Model BioNER
+
+Dalam sistem ini model BioNER merupakan hal yang sangat krusial karena ini adalah core utama dari sistem ini tugas model BioNER ini untuk mendapatkan informasi medis dari teks naratif pasien. Model ini dibuat dengan cara fine-tuning yaitu melakukan training lanjutan dengan beberapa cara dengan sumber dari pretrained model yang ditambahkan oleh dataset yang sudah disiapkan.
+
+REST API / Database Service
+
+Service ini merupakan jembatan (gateway) data penghubung antara interface web app dengan model BioNER dan juga Databases. Service ini meneruskan data-data yang diminta oleh web app ke model BioNER ataupun database. Database service ini mengontrol semua data yang masuk dan yang keluar seperti login, history get user profile, logout, memasukkan parameter input ke model BioNER dan menerima response nya yang akan di terus ke web app.
+
+Web App
+
+Dalam sistem ini Web App yang di bangun oleh Laravel bertugas untuk memvisualisasi data-data yang didapat dari REST API / Database Service. Jadi pada web app ini hanya menampilkan input dan juga output dari proses sistem ini. Web app ini ditugaskan untuk menampilkan dan meminta data-data yang diperlukan dari REST API / Database Service seperti login, logout, mengambil informasi user, mengambil data dari histori hasil ekstraksi, dan mendapatkan data dari model BioNER yang diteruskan dari REST API serta memasukkan request-request yang diminta oleh sistem.
+
+\subsection{Desain Sistem Artificial Inteligence}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image63.png}
+  \caption{Desain Sistem Artificial Intelligence}
+  \label{fig:desain-sistem-artificial-intelligence}
+\end{figure}
+
+Terlihat seperti gambar 3.12 merupakan desain sistem dari model yang siap di hit oleh Web app. Peneliti membuat desain seperti ini berfungsi untuk menggabungkan hasil training model berkisaran dari delapan model yang terdiri dari masing-masing tagging. Berikut merupakan alur data untuk desain sistem tersebut:
+
+Users atau API melakukan call gateway service,data yang diberikan merupakan data naratif teks konsultasi online.
+
+Gateway service akan melakukan call ke delapan service tagging seperti service ANAT, service DISO, service CHEM dan service tagging yang lainnya.
+
+Setiap service tagging nantinya akan menghasilkan output klasifikasi tag pada setiap service nya. Setiap service tagging nantinya akan meneruskan output yang dihasilkan ke merge service untuk melakukan penggabungan semua tag dari semua service tagging yang sudah ada.
+
+Merge service akan mengolah hasil dari semua service tag yang ada untuk menjadikan satu teks lengkap beserta tagging nya dengan menggunakan regex untuk menyesuaikan posisi dan format tag dalam teks asli.
+
+Dengan arsitektur sistem seperti ini, proses ekstraksi informasi medis dari teks naratif dapat dilakukan secara modular, paralel, dan terstandarisasi. Pendekatan berbasis layanan (service-based) memungkinkan setiap model tagging untuk dikembangkan dan ditingkatkan secara independen, serta memudahkan integrasi dengan berbagai platform frontend seperti web app atau API eksternal. Merge service berperan penting dalam menyatukan semua hasil tagging menjadi informasi yang komprehensif dan siap pakai, menjadikan sistem ini efektif dalam mendukung analisis data medis berbasis teks.
+
+\subsection{Rancangan Antarmuka}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image101.png}
+  \caption{Rancangan Antarmuka Login}
+  \label{fig:rancangan-antarmuka-login}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image14.png}
+  \caption{Rancangan Antarmuka Proses Ekstraksi}
+  \label{fig:rancangan-antarmuka-proses-ekstraksi}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image25.png}
+  \caption{Rancangan Antarmuka Data Pasien}
+  \label{fig:rancangan-antarmuka-data-pasien}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image24.png}
+  \caption{Rancangan Antarmuka Detail Desain}
+  \label{fig:rancangan-antarmuka-detail-desain}
+\end{figure}
+
+Dengan rancangan UI berikut dengan menggunakan Web App yang dilengkapi oleh speech to text dapat memudahkan penggunakan untuk melakukan interaksi dengan model yang sudah dirancang dengan sedemikian rupa.
+
+\begin{longtblr}[caption={Rancangan AI Ekstraksi dan Sistem Diagnosis}, label={tab:rancangan-ai-ekstraksi-dan-sistem-diagnosis}]{colspec={X X X}, width=\textwidth}
+    Aspek & Model Ekstraksi (penelitian ini) & Model Diagnosis \\
+    Tujuan & Mengubah teks keluhan pasien menjadi entitas terstruktur (informasi penting) & Mengolah entitas terstruktur untuk menghasilkan prediksi/dugaan diagnosis atau rekomendasi lanjut \\
+    Input & Teks bebas (free-text) dari user/pasien & Hasil ekstraksi (entitas + label) dari API ekstraksi (bukan teks mentah utama) \\
+    Output & Daftar entitas: mis. AGE, DRTN, DISO, ANAT, CHEM, PROC, dll & Hasil diagnosis (mis. top-N kemungkinan penyakit), confidence score, atau saran triase (sesuai desain tim) \\
+    Teknik/Metode & NLP/NER (ekstraksi entitas), preprocessing teks, normalisasi sederhana & Model klasifikasi/LLM/ML untuk diagnosis berbasis fitur entitas (atau gabungan entitas + teks) \\
+    Fokus Akurasi & Ketepatan deteksi entitas (precision/recall/F1 per label) & Ketepatan diagnosis (accuracy/F1, top-k accuracy, calibration, dll) \\
+    Ketergantungan & Tidak bergantung pada diagnosis; hanya perlu data teks \& label NER & Sangat bergantung pada kualitas ekstraksi (miss entity $\rightarrow$ diagnosis bisa meleset) \\
+    Batasan Utama & Tidak menentukan penyakit; hanya "menangkap" informasi medis dari teks & Tidak mengubah atau memperbaiki ekstraksi; menganggap input ekstraksi sudah benar/valid \\
+    Risiko Kegagalan & Entitas tidak terdeteksi / salah label / overlap (contoh: DISO \& ANAT tumpang tindih) & Diagnosis bias/keliru bila input entitas tidak lengkap, data latih kurang representatif, atau konteks hilang \\
+    Penanganan Ketidakpastian & Bisa mengembalikan "tidak terdeteksi" pada label tertentu (mis. DRCN/FRKW kosong) & Harus punya strategi saat entitas kosong/kurang (fallback, minta input tambahan, atau "tidak cukup data") \\
+    Interface Integrasi & Endpoint API ekstraksi: mengembalikan entities[] (label + text, opsional posisi) & Mengonsumsi entities[] sebagai fitur; output ke modul UI/decision-support \\
+\end{longtblr}
+
+Pada proyek ini, sistem yang dikembangkan penulis dibatasi pada modul ekstraksi informasi dari keluhan pasien berbasis teks (NER) sehingga menghasilkan entitas terstruktur. Hasil ekstraksi tersebut kemudian menjadi input bagi modul lain (dikembangkan oleh anggota tim) yang bertugas melakukan prediksi/diagnosis. Dengan demikian, keluaran penelitian ini berfokus pada akurasi ekstraksi entitas, bukan pada ketepatan diagnosis penyakit.

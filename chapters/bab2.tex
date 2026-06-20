@@ -1,0 +1,119 @@
+%============================================================
+% BAB 2 -- hasil migrasi otomatis dari buku.docx
+%============================================================
+\chapter{KAJIAN PUSTAKA}
+
+\section{DESKRIPSI PERMASALAHAN}
+
+Berdasarkan uraian pada bagian latar belakang, terdapat sejumlah permasalahan utama yang mendasari pentingnya pengembangan ekstraksi teks untuk kebutuhan medis, antara lain:
+
+Tenaga medis membutuhkan waktu yang cukup lama untuk melakukan klasifikasi terkait dengan data naratif yang diberikan oleh pasien sebelum melanjutkan ke proses diagnosis. Hal ini disebabkan karena informasi yang disampaikan oleh pasien umumnya bersifat tidak terstruktur dan disampaikan dalam bentuk narasi bebas yang bervariasi antara individu dengan individu lainnya. Dalam narasi tersebut, terdapat berbagai elemen penting, seperti keluhan utama, lokasi organ yang terdampak, intensitas rasa sakit, serta obat atau bahan kimia yang telah dikonsumsi. Meskipun demikian, proses ini masih banyak dilakukan secara manual dan mengandalkan interpretasi subjektif dari masing-masing dokter atau petugas medis, sehingga berpotensi menimbulkan keterlambatan, kelelahan kognitif, serta peningkatan risiko kesalahan interpretasi. Hal ini menyebabkan proses diagnosis selanjutnya menjadi terhambat, serta meningkatkan risiko terjadinya kesalahan diagnosis.
+
+Banyak model masih memiliki tingkat akurasi yang cukup rendah dan tidak mendukung penggunaan Bahasa Indonesia maupun istilah medis. Dibutuhkan model Artificial Intelligence (AI) yang mumpuni untuk mengekstraksi data naratif atau deskripsi bebas di bidang medis.
+
+\section{TEORI PENUNJANG}
+
+Pada subbab ini akan dibahas teori-teori yang menjadi dasar dalam pengembangan sistem ekstraksi teks medis. Teori-teori tersebut mencakup konsep-konsep yang relevan dengan sistem informasi, pengembangan perangkat lunak, penggunaan basis data, model suatu AI, antarmuka pengguna, serta teknologi yang digunakan.
+
+\subsection{Natural Language Processing (NLP)}
+
+Pemrosesan bahasa alami (Natural Language Processing/NLP) adalah sub bidang ilmu komputer dan kecerdasan buatan (artificial intelligence / AI) yang berfokus pada kemampuan mesin untuk memahami dan memproses bahasa manusia dengan cara yang lebih akurat. NLP melibatkan pengembangan algoritma dan model komputasi yang dapat menganalisis, memahami, dan menghasilkan bahasa manusia, baik secara lisan maupun tulisan\cite{ref1}.
+
+Teknik NLP digunakan untuk menyelesaikan berbagai tugas yang berhubungan dengan bahasa, seperti pengenalan suara, penerjemahan bahasa, analisis sentimen, chatbot, rangkuman teks, dan banyak lagi\cite{ref1,ref2}. NLP bergantung pada kombinasi linguistik, statistik, dan pembelajaran mesin untuk memungkinkan komputer memahami bahasa manusia dan menghasilkan respons yang sesuai dan relevan dengan input yang mereka terima\cite{ref1}.
+
+Adanya pemrosesan bahasa alami (Natural Language Processing / NLP) mendukung untuk pengembangan sistem cerdas dan memiliki banyak aplikasi didunia nyata, mulai dari layanan pelanggan hingga membantu penelitian medis termasuk ekstraksi sebuah teks medis.
+
+\subsection{Named Entity Recognition (NER)}
+
+Named Entity Recognition (NER) adalah salah satu tugas dalam dalam NLP. Tujuan utama NER adalah untuk menemukan dan mengklasifikasikan entitas pada teks dokumen kedalam kategori entitas yang telah ditentukan, misalnya entitas nama orang, organisasi, lokasi dan entitas domain yang spesifik\cite{ref3}.
+
+NER tidak hanya digunakan untuk menyelesaikan masalah ekstraksi informasi, tetapi juga memainkan peran penting dalam berbagai aplikasi NLP lainnya seperti information retrieval, automatic text summarization, question answering, machine translation, dan lain-lain\cite{ref4}. Dalam perkembangannya berbagai macam teknik telah digunakan untuk membangun aplikasi NER. Berikut adalah beberapa teknik yang digunakan untuk membuat NER. Berikut adalah beberapa teknik yang digunakan untuk membuat NER :
+
+Rule-based approaches, teknik ini tidak memerlukan data beranotasi karena mengandalkan aturan pada pola-pola posisi kata yang telah didefinisikan.
+
+Unsupervised learning approaches, teknik ini menggunakan data yang tidak berlabel untuk mengambil keputusan.
+
+Feature-based supervised learning approaches, teknik ini menggunakan data yang telah diberi label yang digunakan untuk melatih model agar dapat mengenali entitas.
+
+Deep-learning based approaches, teknik ini secara otomatis dapat menemukan klasifikasi entitas dari input baru secara end-to-end.
+
+\subsection{BIO Tagging}
+
+Beginning, Inside, Outside (BIO) tagging adalah format pemberian tag untuk menandai token. Biasanya proses ini menggunakan chunking dan chinking. Chunking adalah proses untuk mengidentifikasi struktur kalimat kemudian mengelompokkan berdasarkan frasa atau disebut chunk. Format BIO merupakan format yang umum digunakan sebagai penanda tag. Pada format BIO dimana B-begin digunakan untuk menunjuk awalan dari entitas, I-inside digunakan untuk menunjukan kata setelahnya sebagai entitas lanjutan, dan O-other digunakan untuk menunjukan kata yang berada diluar satu entitas\cite{ref5}. Format BIO mewakili informasi dari sebuah kalimat sederhana dan juga notasi yang sama seperti tanda kurung dan bergantung pada proses tokenisasi yang digunakan. Penggunaan format BIO telah banyak digunakan pada aplikasi NER di berbagai domain\cite{ref4}.
+
+\subsection{Biomedical NER (BioNER)}
+
+BioNER adalah pengembangan salah satu domain Named Entity Recognition (NER) yang berfokus dan dikhususkan untuk medis. Pengenalan entitas biomedis merupakan salah satu tahapan penting dalam ekstraksi informasi pada domain kesehatan. Untuk melakukannya, penelitian terkini banyak menggunakan model ekstraksi biomedis berbasis deep learning yang juga dikenal sebagai Biomedical NER (BioNER)\cite{ref6}. Banyak penelitian menggunakan data sosial media sebagai basis data latih BioNER untuk memenuhi kebutuhan yang besar. Secara teknik, BioNER menggunakan arsitektur model yang serupa dengan NER konvensional seperti Conditional Random Fields (CRF). Long Short-Term Memory (LSTM), hingga model berbasis Transformer. Namun, keunggulannya terletak pada pelatihan model yang menggunakan data khusus dari bidang medis, seperti korpus dari PubMed atau MIMIC-III, yang membuat lebih peka terhadap terminologi dan konteks medis.
+
+Kemampuannya dalam memahami bahasa klinis, BioNER menjadi komponen kunci pada pengembangan sistem ekstraksi otomatis yang berbasis teks naratif dari pasien. Karena BioNER ini memiliki domain yang spesifik di domain kesehatan untuk memperbesar tingkat akurasi sebuah model.
+
+\subsection{Python}
+
+Python adalah bahasa pemrograman tingkat tinggi yang terkenal karena sintaksisnya yang sederhana, mudah dipahami dan fleksibel. Dikembangkan oleh Guido van Rossum, Python memiliki berbagai kegunaan, termasuk pengembangan perangkat lunak, analisis data, kecerdasan buatan, pengembangan web, dan lebih banyak lagi. Bahasa ini menjadi pilihan utama bagi banyak pengembang karena kombinasi kejelasan sintaksis dan kemampuan untuk menangani berbagai tugas pemrograman\cite{ref7}.
+
+Python sangat cocok untuk pembuatan Artificial Intelligence (AI) dikarenakan python memiliki pustaka yang mendukung dari mulai analisis data, machine learning hingga deep learning. Dengan adanya pustaka yang mendukung seperti sklearn, numpy pandas dan masih banyak lagi membuat python digemari terlebih juga sintaksisnya juga tergolong mudah.
+
+\subsection{FastAPI}
+
+FastAPI adalah framework web modern berbasis Python yang dirancang untuk membangun Application Programming Interface (API) dengan performa tinggi. FastAPI dikenal karena proses pengembangannya yang ringkas, dukungan validasi data yang kuat melalui pemanfaatan type hints pada Python, serta kemampuannya dalam menghasilkan dokumentasi API secara otomatis. Karakteristik ini membuat FastAPI sesuai digunakan pada pengembangan backend yang membutuhkan kecepatan, kejelasan struktur data, dan kemudahan integrasi dengan layanan lain.\cite{ref8,ref16}
+
+Selain itu, FastAPI mendukung pengembangan layanan berbasis REST dengan memanfaatkan standar OpenAPI dan JSON Schema. Dengan pendekatan tersebut, setiap endpoint, parameter, request body, dan response dapat terdokumentasi secara terstruktur sehingga memudahkan proses pengujian, integrasi, dan pemeliharaan sistem. FastAPI juga mendukung pemrograman asynchronous, sehingga mampu menangani banyak permintaan secara bersamaan dengan lebih efisien. Dukungan ini menjadikan FastAPI cocok digunakan pada sistem yang membutuhkan respons cepat, skalabilitas yang baik, serta integrasi dengan web App dan model kecerdasan buatan.\cite{ref16}
+
+Dalam penelitian perbandingan framework web Python untuk pengembangan Web API, FastAPI menunjukkan performa yang lebih baik dibandingkan Django dengan Django REST Framework dan Flask pada sebagian besar skenario pengujian, terutama pada throughput request GET dan POST serta waktu respons untuk operasi CRUD tertentu. Hasil tersebut menunjukkan bahwa FastAPI layak dipertimbangkan sebagai framework backend pada sistem yang menuntut efisiensi dan performa tinggi.\cite{ref17}
+
+Penelitian lain mengenai pengembangan web service multiplatform juga menunjukkan bahwa FastAPI mampu menyediakan dokumentasi layanan yang lengkap dan mudah dipahami, serta tetap memiliki performa yang baik pada beban tinggi. Oleh karena itu, pada proyek ini FastAPI digunakan sebagai framework backend REST API untuk menghubungkan web App, basis data, dan model BioNER agar proses pertukaran data dapat berjalan secara cepat, terstruktur, dan mudah dikembangkan.\cite{ref17}
+
+\subsection{Laravel}
+
+Laravel merupakan framework web berbasis PHP yang dirancang untuk mempermudah proses pengembangan aplikasi berbasis web dengan pendekatan yang elegan, terstruktur, dan efisien. Laravel mengadopsi arsitektur Model-View-Controller (MVC) yang memisahkan logika bisnis, tampilan, dan pengelolaan data sehingga memudahkan dalam pengembangan dan pemeliharaan sistem.
+
+Framework ini menyediakan berbagai fitur built-in seperti routing, middleware, authentication, ORM melalui Eloquent, serta dukungan RESTful API yang memudahkan integrasi dengan layanan lain, termasuk model Artificial Intelligence (AI). Dengan adanya fitur tersebut, Laravel menjadi pilihan yang tepat untuk membangun sistem berbasis web yang membutuhkan pengelolaan data yang kompleks dan terstruktur.
+
+Selain itu, Laravel juga mendukung pengembangan aplikasi yang aman dan scalable. Fitur seperti CSRF protection, authentication system, dan validation membantu meningkatkan keamanan aplikasi, khususnya dalam pengelolaan data sensitif seperti data medis. Dalam konteks penelitian ini, Laravel digunakan sebagai platform utama untuk membangun antarmuka berbasis web yang terintegrasi dengan model BioNER melalui API, sehingga proses ekstraksi informasi medis dapat dilakukan secara efisien dan mudah diakses oleh pengguna.
+
+\subsection{Konsultasi Online}
+
+Konsultasi dapat diartikan sebagai proses memberi bantuan kepada seseorang oleh orang yang ahli dan memenuhi standar kualifikasi pada area tertentu untuk mengetahui tentang diri mereka, mengembangkan potensi, menyelesaikan masalah, membuat keputusan, penyetelan diri, dan lain-lain\cite{ref10}. Dokter adalah seseorang yang karena keilmuannya berusaha menyembuhkan orang-orang yang sakit. Tidak semua orang yang menyembuhkan penyakit bisa disebut dokter\cite{ref11}. Untuk menjadi dokter biasanya diperlukan pendidikan dan pelatihan khusus dan mempunyai gelar dalam bidang kedokteran.
+
+Seiring dengan perubahan zaman yang semakin modern terutama dalam bidang teknologi informasi berbasis web banyak dirasakan manfaatnya seperti memudahkan dalam memperoleh informasi, memudahkan untuk berkomunikasi, lebih luas jangkauannya dan cepat diterima. Teknologi informasi merubah pemikiran manusia menjadi sangat luas karena dapat mengakses berbagai bidang terutama pada bidang kesehatan.
+
+Konsultasi online merupakan proses komunikasi antara pasien dengan tenaga medis yang dilakukan melalui media digital, seperti web App, website atau platform lainnya. Konsultasi online memudahkan pasien untuk mendapatkan saran medis tanpa harus datang langsung ke fasilitas kesehatan, sehingga menghemat waktu, biaya dan tenaga.
+
+\section{PENELITIAN TERKAIT}
+
+Beberapa penelitian terdahulu telah mengembangkan ekstraksi text menggunakan BioNER untuk mengembangkan arsitektur untuk meningkatkan performa akurasi model ekstraksi. Maria Mitrofan, RACAI, Romanian Academy (2022) dengan judul Improving Romanian BioNER Using Biologically Inspired System. Penelitian ini bertujuan untuk menciptakan model BioNER berbahasa Romanian, dengan memanfaatkan beberapa corpus seperti CoRoLa, BioRo\_5, BioRo\_20 dan CoRoLa + BioRo\_5, pada penelitian ini mengidentifikasi beberapa label yaitu ANAT (Anatomi), CHEM (Chemistry), DISO (Disorder), PROC (Procedure) dengan rata rata score F1 di angka 84.27 hal ini sudah cukup bagus untuk suatu model.
+
+Penelitian oleh Abid Famasya Abdillah (2022) berjudul Pengenalan Entitas Biomedis dalam Teks Konsultasi Kesehatan Online Berbahasa Indonesia Berbasis Arsitektur Transformer. Penelitian ini membuat beberapa kerangka arsitektur seperti Word2Vec-BPEmb + BiLSTM, Word2Vec-BPEmb + BiLSTM + CRF, BERT + Fine tune, XLM-R + Fine tune, BERT + BiLSTM + CRF dengan komparasi beberapa arsitektur yang sudah mereka uji masih memiliki rata-rata akurasi score di angka sekitar 0.79 dengan klasifikasi DISO dan ANAT.
+
+Penelitian lain dari Diana Purwitasari (2023) dengan judul A Comparison of Transformer and BiLSTM Based and BioNER Model with Self-Training on Low-Resource Language Texts of Online Consultations bertujuan untuk melakukan perbandingan antara BioNER berbasis Transformer dengan BiLSTM untuk konsultasi kesehatan online. Dalam penelitian ini melakukan beberapa komparasi arsitektur dengan bertujuan mendapatkan akurasi yang tinggi, dalam penelitian ini menggunakan beberapa model antara lain Word2Vec(or W2V) - BPEmb + BiLSTM (SoftMax), Word2Vec-BPEmb + BiLSTM (CRF), Flair + BiLSTM (Softmax), BERT + BiLSTM (CRF), BERT + fine tuning, XLM-R + fine tuning, CollaboNET-character-level embedding + BiLSTM (CRF), CrossNER - BioBERT + BiLSTM (CRF) dengan komparasi beberapa arsitektur yang sudah di uji memiliki tingkat akurasi score lebih tinggi dari penelitian sebelumnya.
+
+Penelitian ini, dengan judul "Penerapan BioNER untuk Ekstraksi Informasi Medis pada Percakapan Konsultasi Dokter dan Pasien" bertujuan untuk menyempurnakan penelitian sebelumnya untuk mendapatkan tingkat akurasi tinggi dengan menggunakan metode satu model dengan satu tagging dan mengatur konfigurasi train model seperti menambahkan CRF dan juga RNN LSTM.
+
+Penjelasan secara ringkas mengenai penelitian-penelitian yang digunakan mendukung pengembangan model BioNER berbasis bahasa Indonesia disajikan dalam Tabel 2.1.
+
+\clearpage
+\begingroup
+\small
+\begin{longtblr}[
+  caption={Penelitian Terkait},
+  label={tab:penelitian-terkait}
+]{
+  width=\textwidth,
+  colspec={
+    Q[c,m,wd=0.75cm]
+    X[1.25,l,t]
+    X[2.75,l,t]
+  },
+  row{1}={bg=gray!20,font=\bfseries,halign=c,valign=m},
+  cell{2-Z}{1}={halign=c,valign=m},
+  rowsep=6pt,
+  colsep=4pt
+}
+    No & Penelitian & Ringkasan \\
+    1 & \textbf{Improving Romanian BioNER Using a Biologically Inspired System}\par Mitrofan (2022) & \textbf{Tujuan:} Membangun model BioNER untuk teks biomedis berbahasa Romanian.\par \textbf{Metode:} Fine-tuning XLM-RoBERTa pada beberapa korpus, antara lain CoRoLa dan BioRo.\par \textbf{Hasil:} Performa ekstraksi meningkat pada korpus SiMoNERo untuk label ANAT, CHEM, DISO, dan PROC. \\
+    2 & \textbf{Pengenalan Entitas Biomedis dalam Teks Konsultasi Kesehatan Online Berbahasa Indonesia Berbasis Arsitektur Transformer}\par Abdillah (2022) & \textbf{Tujuan:} Menerapkan model BioNER pada teks konsultasi kesehatan daring berbahasa Indonesia.\par \textbf{Metode:} Membandingkan BiLSTM, CRF, BERT, XLM-R, dan kombinasi transformer lain.\par \textbf{Hasil:} Mampu mengenali entitas DISO dan ANAT pada teks konsultasi kesehatan berbahasa Indonesia. \\
+    3 & \textbf{A Comparison of Transformer and BiLSTM Based BioNER Model with Self-Training on Low-Resource Language Texts of Online Consultations}\par Purwitasari (2023) & \textbf{Tujuan:} Membandingkan BioNER berbasis Transformer dan BiLSTM pada data konsultasi kesehatan dengan sumber daya terbatas.\par \textbf{Metode:} Menguji Word2Vec-BPEmb, Flair, BERT, XLM-R, CollaboNET, dan CrossNER dengan skema fine-tuning.\par \textbf{Hasil:} Model berbasis transformer menunjukkan performa lebih baik untuk beberapa entitas medis pada teks konsultasi daring. \\
+    4 & \textbf{Penerapan BioNER untuk Ekstraksi Informasi Medis pada Percakapan Konsultasi Dokter dan Pasien}\par Peneliti (2025) & \textbf{Tujuan:} Mengembangkan BioNER dengan jumlah label medis lebih banyak untuk ekstraksi percakapan konsultasi dokter dan pasien.\par \textbf{Metode:} Fine-tuning pretrained model dengan pendekatan satu tag satu model (CollaboNET Style), lalu menggabungkan hasil setiap model.\par \textbf{Hasil:} Sistem mengekstraksi delapan tag medis, yaitu ANAT, DISO, CHEM, FRKW, DRCN, DRTN, AGE, dan PROC. \\
+\end{longtblr}
+\endgroup
+\clearpage

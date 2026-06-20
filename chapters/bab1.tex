@@ -1,0 +1,68 @@
+%============================================================
+% BAB 1 -- hasil migrasi otomatis dari buku.docx
+%============================================================
+\chapter{PENDAHULUAN}
+
+\section{LATAR BELAKANG}
+
+Dalam era kemajuan teknologi informasi, pengolahan data naratif menjadi salah satu tantangan utama, khususnya dalam layanan telemedicine. Layanan kesehatan jarak jauh ini semakin banyak diadopsi, namun masih banyak sistem informasi medis di dalamnya yang sangat bergantung pada data yang terstruktur. Padahal pada kenyataannya, proses anamnesis atau proses pengumpulan informasi tentang kondisi kesehatan pasien melalui wawancara dengan pasien atau keluarga pasien, yang bertujuan untuk membantu dokter atau tenaga kesehatan dalam menegakkan diagnosis penyakit, yang berisi informasi medis seperti keluhan pasien, catatan dokter, serta hasil observasi dalam sesi konsultasi daring seringkali berasal narasi bebas. Bentuk penyampaian ini menyulitkan sistem konvensional dalam melakukan analisis secara otomatis dengan metode pencocokan kata kunci (keyword matching) atau aturan berbasis pola.
+
+Dalam praktik telemedicine, dokter tidak selalu memiliki waktu untuk membaca secara menyeluruh seluruh keluhan yang disampaikan dalam bentuk teks panjang\cite{ref6}. Sebelum memulai diagnosis atau memberikan saran medis, dokter perlu menafsirkan data naratif tersebut secara cepat, yang seringkali menjadi proses manual dan memakan waktu. Dampaknya, proses pengambilan keputusan menjadi kurang efisien dan beresiko kehilangan informasi penting\cite{ref6}.
+
+Untuk menjawab tantangan ini, dibutuhkan teknologi yang mampu mengekstraksi informasi medis dari teks bebas secara otomatis, kemudian mengklasifikasikannya ke dalam kategori medis. Teknologi semacam ini akan membantu dokter telemedicine untuk memperoleh gambaran cepat tentang kondisi pasien tanpa harus membaca keseluruhan narasi, sehingga mempercepat proses diagnosis awal dan mendukung pengambilan keputusan klinis yang lebih cepat, tepat, dan berbasis data.
+
+Kemajuan di bidang Natural Language Processing (NLP), khususnya dalam pemrosesan teks biomedis, telah membuka jalan bagi pendekatan yang lebih cerdas untuk mengekstraksi makna dari teks medis naratif. Salah satu metode yang menonjol adalah Named Entity Recognition (NER), yaitu proses otomatis untuk menemukan dan mengklasifikasikan entitas penting dalam teks ke dalam kategori tertentu. Namun, penerapan NER standar dalam konteks medis dan telemedicine seringkali tidak efektif karena entitas dalam teks biomedis sangat berbeda dengan teks umum.
+
+Untuk itu, dikembangkan pendekatan khusus bernama Biomedical Named Entity Recognition (BioNER) yaitu pengembangan dari NER yang secara khusus dirancang untuk mengenali entitas di ranah medis, seperti nama penyakit, gejala, organ tubuh, serta terapi dan obat-obatan. BioNER menggunakan arsitektur canggih seperti Conditional Random Fields (CRF), Long Short-Term Memory (LSTM), dan model berbasis Transformer. Keunggulannya terletak pada pelatihan model menggunakan data medis spesifik dari korpus seperti PubMed atau MIMIC-III, sehingga mampu menangkap konteks klinis dengan akurasi tinggi.
+
+Dalam konteks telemedicine, BioNER berperan penting sebagai komponen utama dalam sistem ekstraksi informasi medis otomatis. Sistem ini memungkinkan penyedia layanan kesehatan untuk memetakan keluhan pasien selama konsultasi daring, mengidentifikasi gejala utama, serta memberikan ringkasan klinis yang siap digunakan untuk diagnosis awal. Lebih jauh lagi, integrasi BioNER dalam platform telemedicine dapat menjadi fondasi dari sistem pendukung keputusan klinis (Clinical Decision Support System | CDSS) yang cerdas dan kontekstual mendukung efisiensi layanan dan keselamatan pasien dalam ekosistem digital.
+
+\section{PERMASALAHAN}
+
+Berdasarkan latar belakang yang telah diuraikan, dapat diidentifikasi beberapa permasalahan yang menjadi dasar perlunya pengembangan sistem ekstraksi teks pada bidang medis, yaitu :
+
+Bagaimana menerapkan metode Biomedical Named Entity Recognition (BioNER) untuk mengekstraksi entitas medis penting dari teks keluhan pasien?
+
+Model NLP seperti apa yang paling efektif dalam mengenali entitas medis dari teks berbahasa Indonesia yang digunakan oleh pasien saat menyampaikan keluhan?
+
+\section{TUJUAN}
+
+Berdasarkan permasalahan yang telah diidentifikasi, tujuan dari pengembangan sistem ekstraksi teks pada bidang medis ini sebagai berikut :
+
+Menerapkan metode Biomedical Named Entity Recognition (BioNER) untuk mengekstraksi entitas medis penting dari teks keluhan pasien.
+
+Mengevaluasi model NLP yang paling efektif dalam mengenali entitas medis dari teks berbahasa Indonesia yang digunakan oleh pasien saat menyampaikan keluhan.
+
+\section{MANFAAT}
+
+Pengembangan sistem ekstraksi teks ini diharapkan dapat memberikan manfaat bagi berbagai pihak yang terlibat. Sistem ini dapat meningkatkan efisiensi dan pelayanan tenaga medis.
+
+Bagi tenaga medis, pengembangan ini membantu tenaga medis dalam mengidentifikasi informasi penting dalam keluhan pasien secara lebih cepat dan efisien tanpa harus membaca keseluruhan narasi atau deskripsi bebas pasien.
+
+Bagi rumah sakit, pengembangan ini memberikan solusi dalam meningkatkan efisiensi proses diagnosis awal melalui otomasi ekstraksi informasi dari data naratif pasien dan menjadi dasar pengembangan sistem Clinical Decision Support System (CDSS) yang lebih cerdas dan relevan secara kontekstual, terutama dalam menangani data naratif atau deskripsi bebas
+
+Bagi mahasiswa, pengembangan ini menjadi sarana untuk menerapkan ilmu yang telah dipelajari selama perkuliahan. Mahasiswa dapat melatih keterampilan teknis dalam merancang dan membangun sistem. Proyek ini memberikan pengalaman nyata dalam menyelesaikan suatu permasalahan.
+
+\section{SISTEMATIKA PENULISAN}
+
+Sistematika pembahasan yang menjadi langkah-langkah dalam proses penyusunan proposal proyek akhir ini dijelaskan sebagai berikut :
+
+Bab 1 Pendahuluan
+
+Bab ini membahas uraian dari latar belakang, penjelasan masalah, tujuan, manfaat dan sistematika penulisan dari proposal proyek akhir ini.
+
+Bab 2 Kajian Pustaka
+
+Bab ini membahas mengenai teori-teori yang berkaitan dengan penyelesaian proyek akhir yang didapatkan dari berbagai macam buku serta sumber-sumber terkait lainnya yang berhubungan dengan pembuatan proposal proyek akhir ini.
+
+Bab 3 Desain Sistem
+
+Bab ini membahas mengenai desain yang meliputi solusi, desain sistem, serta rencana pengujian.
+
+Bab 4 Eksperimen dan Analisis
+
+Bab ini menyajikan dan menjelaskan seluruh hasil dan analisis dari percobaan yang dilakukan dalam pembuatan proposal proyek akhir.
+
+Bab 5 Penutup
+
+Bab ini berisi kesimpulan dari uji coba perangkat yang sudah dibuat, saran untuk pengembangan, perbaikan serta penyempurnaan terhadap aplikasi yang telah dibuat.
