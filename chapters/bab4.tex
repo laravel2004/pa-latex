@@ -1,4 +1,4 @@
-%============================================================
+﻿%============================================================
 % BAB 4 -- hasil migrasi otomatis dari buku.docx
 %============================================================
 \chapter{EKSPERIMEN DAN ANALISIS}
@@ -15,7 +15,7 @@ Eksperimen pada penelitian ini menggunakan dataset sebanyak kurang lebih 10.000 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image120.png}
+  \includegraphics[width=0.90\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image120.png}
   \caption{Tools LabelStudio}
   \label{fig:tools-labelstudio}
 \end{figure}
@@ -42,7 +42,7 @@ Secara umum, seluruh eksperimen menggunakan konfigurasi dasar pelatihan yang sam
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image39.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image39.png}
   \caption{Konfigurasi Train Model}
   \label{fig:konfigurasi-train-model}
 \end{figure}
@@ -51,16 +51,17 @@ Melalui tiga konfigurasi tersebut, penelitian ini bertujuan untuk menganalisis p
 
 \subsection{Penanganan Data Imbalance}
 
-Dalam eksperimen ini, peneliti menemukan bahwa dataset memiliki distribusi tagging yang tidak simbang. Beberapa entitas memiliki jumlah kata yang ditandai sangat banyak, sedangkan entitas lain jumlahnya sangat sedikit. Kondisi ini berpotensi menyebabkan model bias terhadap entitas dengan frekuensi tinggi, sehingga prediksi untuk entitas yang jarang muncul menjadi kurang akurat.
- Untuk mengatasi masalah ini, peneliti menerapkan pendekatan 1 model 1 tagging yaitu setiap entitas/tag dibuatkan model terpisah. Dengan strategi ini :
+Dalam eksperimen ini, peneliti menemukan bahwa dataset memiliki distribusi tagging yang tidak seimbang. Beberapa entitas memiliki jumlah token berlabel yang sangat banyak, sedangkan entitas lain jumlahnya relatif sedikit. Kondisi ini berpotensi menyebabkan model menjadi bias terhadap entitas dengan frekuensi tinggi, sehingga kemampuan prediksi untuk entitas yang jarang muncul menjadi kurang optimal.
 
-Setiap model fokus hanya pada satu entitas, sehingga bobot pelatihan tidak terpengaruh oleh ketidakseimbangan entitas lainnya.
+Untuk mengatasi masalah tersebut, peneliti menerapkan pendekatan 1 model 1 tagging, yaitu setiap entitas atau tag dilatih menggunakan model yang terpisah. Dengan strategi ini, diperoleh beberapa keuntungan sebagai berikut:
 
-Model dapat belajar pola spesifik dari entitas tersebut secara optimal, meningkatkan akurasi prediksi untuk entitas yang jumlah datanya terbatas.
+\begin{itemize}[leftmargin=1.27cm, itemsep=0pt, topsep=0pt]
+    \item Setiap model hanya berfokus pada satu entitas, sehingga proses pelatihan tidak dipengaruhi oleh ketidakseimbangan distribusi entitas lain.
+    \item Model dapat mempelajari pola spesifik dari entitas yang ditangani secara lebih optimal, termasuk untuk entitas dengan jumlah data yang terbatas.
+    \item Evaluasi performa menjadi lebih mudah dilakukan karena setiap model memiliki metrik yang independen dan lebih representatif untuk masing-masing entitas.
+\end{itemize}
 
-Mempermudah evaluasi performa per entitas karena setiap model memiliki metrik yang independen dan lebih representatif.
-
-Dengan pendekatan ini, diharapkan semua entitas, baik yang jumlah datanya banyak maupun sedikit, dapat dikenali secara lebih akurasi dan konsisten, sehingga mengurasi bias model akibat data imbalance.
+Dengan pendekatan ini, diharapkan seluruh entitas, baik yang memiliki jumlah data besar maupun kecil, dapat dikenali secara lebih akurat dan konsisten, sehingga bias model akibat data imbalance dapat dikurangi.
 
 \section{KARAKTERISTIK DATA}
 
@@ -68,7 +69,7 @@ Data eksperimen dalam pengembangan sistem ini berasal dari dataset QnA Web konsu
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image15.png}
+  \includegraphics[width=0.90\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image15.png}
   \caption{Pembuatan Dataset di Label Studio}
   \label{fig:pembuatan-dataset-di-label-studio}
 \end{figure}
@@ -132,7 +133,7 @@ Pada eksperimen pertama, peneliti menggunakna fine tuning xlm-roberta-base dan t
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image104.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image104.png}
   \caption{Setting Fine Tune Model}
   \label{fig:setting-fine-tune-model}
 \end{figure}
@@ -141,20 +142,20 @@ Keseluruhan eksperimen menggunakan setting max\_epoch, mini\_batch\_chunk dan mi
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image94.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image94.png}
   \caption{Setting Sequence Tagger}
   \label{fig:setting-sequence-tagger}
 \end{figure}
 
 Pada Gambar 4.5 merupakan setting SequenceTagger untuk eksperimen pertama ini, peneliti tidak menggunakan layers tambahan dengan dataset fine tunning 10.000 dataset. Peneliti membuat model fine tune pada setiap tagging yang sudah dijelaskan pada Bab 3. Berikut adalah hasil fine tune dari setiap tagging :
 
-Disorder (DISO)
+\noindent\textbf{Disorder (DISO)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata pada 10.000 dataset sekitar 35.414 tagging DISO.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image107.png}
+  \includegraphics[width=0.52\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image107.png}
   \caption{Hasil Eksperimen 1 DISO}
   \label{fig:hasil-eksperimen-1-diso}
 \end{figure}
@@ -163,7 +164,7 @@ Berdasarkan Gambar 4.6 hasil dari fine tuning model diso mendapatkan f1-score 0.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image116.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image116.png}
   \caption{Grafik Training Loss per Epoch DISO}
   \label{fig:grafik-training-loss-per-epoch-diso}
 \end{figure}
@@ -174,7 +175,7 @@ Selanjutnya, penurunan loss berlangsung secara bertahap dan stabil, menandakan b
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image110.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image110.png}
   \caption{Grafik Validation Loss per Epoch DISO}
   \label{fig:grafik-validation-loss-per-epoch-diso}
 \end{figure}
@@ -187,7 +188,7 @@ Dengan demikian, dapat disimpulkan bahwa performa optimal model berdasarkan vali
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image119.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image119.png}
   \caption{Grafik Validation F1-Score per Epoch DISO}
   \label{fig:grafik-validation-f1-score-per-epoch-diso}
 \end{figure}
@@ -196,13 +197,13 @@ Berdasarkan Gambar 4.9 yang menampilkan grafik validation F1-score per epoch, da
 
 Setelah itu, nilai F1-score cenderung meningkat secara bertahap dengan fluktuasi kecil pada beberapa epoch, yang menandakan proses pembelajaran yang stabil. Pada epoch ke-10, model mencapai nilai F1-score tertinggi sebesar 0.7102, sehingga dapat dianggap sebagai epoch terbaik dalam pelatihan ini. Secara keseluruhan, grafik ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik dan terus mengalami peningkatan performa hingga akhir proses pelatihan.
 
-Anatomy (ANAT)
+\noindent\textbf{Anatomy (ANAT)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 14.524 tagging ANAT. Berikut adalah hasi hari proses fine tunning.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image89.png}
+  \includegraphics[width=0.52\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image89.png}
   \caption{Hasil Eksperimen ANAT}
   \label{fig:hasil-eksperimen-anat}
 \end{figure}
@@ -211,7 +212,7 @@ Berdasarkan Gambar 4.10 dapat dilihat hasil dari proses fine tune tersebut denga
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image21.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image21.png}
   \caption{Grafik Training Losss per Epoch}
   \label{fig:grafik-training-losss-per-epoch}
 \end{figure}
@@ -222,7 +223,7 @@ Selanjutnya, penurunan loss yang lebih landai dan stabil pada epoch berikutnya m
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image28.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image28.png}
   \caption{Grafik Validation Loss per Epoch}
   \label{fig:grafik-validation-loss-per-epoch}
 \end{figure}
@@ -231,11 +232,11 @@ Berdasarkan Gambar 4.12 yang menampilkan grafik validation loss per epoch untuk 
 
 Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, dapat disimpulkan bahwa performa optimal model ANAT berdasarkan validation loss berada pada sekitar epoch ke-3.
 
-Chemical (CHEM)
+\noindent\textbf{Chemical (CHEM)}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image19.png}
+  \includegraphics[width=0.52\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image19.png}
   \caption{Hasil Eksperimen CHEM}
   \label{fig:hasil-eksperimen-chem}
 \end{figure}
@@ -244,7 +245,7 @@ Dengan menggunakan dataset 10.000 dengan tagging CHEM pada data tersebut sekitar
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image85.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image85.png}
   \caption{Validation Loss per Epoch CHEM}
   \label{fig:validation-loss-per-epoch-chem}
 \end{figure}
@@ -253,7 +254,7 @@ Berdasarkan hasil pengujian akhir, model CHEM memperoleh nilai Test Micro F1 seb
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image113.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image113.png}
   \caption{Grafik Validation F1-Score per Epoch CHEM}
   \label{fig:grafik-validation-f1-score-per-epoch-chem}
 \end{figure}
@@ -264,7 +265,7 @@ Seiring bertambahnya epoch, nilai F1-score cenderung stabil dan menunjukkan peni
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image69.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image69.png}
   \caption{Training Loss per Epoch CHEM}
   \label{fig:training-loss-per-epoch-chem}
 \end{figure}
@@ -273,13 +274,13 @@ Berdasarkan grafik training loss per epoch untuk model CHEM, terlihat bahwa nila
 
 Setelah itu, nilai loss terus menurun secara bertahap dan stabil hingga epoch terakhir. Penurunan yang konsisten ini menandakan bahwa model memasuki tahap konvergensi dan mampu mengoptimalkan bobot secara efektif. Secara keseluruhan, grafik ini menunjukkan bahwa proses training model CHEM berjalan dengan baik dan stabil tanpa adanya fluktuasi yang signifikan.
 
-Age (AGE)
+\noindent\textbf{Age (AGE)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.934 tagging AGE. Berikut adalah hasi hari proses fine tunning.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image98.png}
+  \includegraphics[width=0.52\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image98.png}
   \caption{Hasil Eksperimen AGE}
   \label{fig:hasil-eksperimen-age}
 \end{figure}
@@ -288,7 +289,7 @@ Berdasarkan Gambar 4.16 dapat dilihat model AGE mendapatkan f1-score 0.7634 dan 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image58.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image58.png}
   \caption{Training Loss per Epoch AGE}
   \label{fig:training-loss-per-epoch-age}
 \end{figure}
@@ -299,7 +300,7 @@ Setelah itu, nilai loss terus menurun secara bertahap dan relatif stabil hingga 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image114.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image114.png}
   \caption{Validation Loss per Epoch AGE}
   \label{fig:validation-loss-per-epoch-age}
 \end{figure}
@@ -310,7 +311,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image65.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image65.png}
   \caption{Validation F1-Score AGE}
   \label{fig:validation-f1-score-age}
 \end{figure}
@@ -319,13 +320,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa
 
 Selanjutnya, nilai F1-score cenderung stabil dengan sedikit fluktuasi, dan mencapai performa terbaik pada epoch ke-6 dengan nilai F1-score sebesar 0.7856. Setelah itu, nilai F1-score relatif stabil namun tidak mengalami peningkatan signifikan. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
-Procedure (PROC)
+\noindent\textbf{Procedure (PROC)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 2.338 tagging PROC. Berikut hasil dari proses fine tuning.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image117.png}
+  \includegraphics[width=0.52\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image117.png}
   \caption{Hasil Eksperimen PROC}
   \label{fig:hasil-eksperimen-proc}
 \end{figure}
@@ -334,7 +335,7 @@ Berdasarkan Gambar 4.20, dapat dilihat model ini memiliki f1-score 0.5163 dan ni
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image108.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image108.png}
   \caption{Training Loss per Epoch PROC}
   \label{fig:training-loss-per-epoch-proc}
 \end{figure}
@@ -345,7 +346,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch te
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image86.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image86.png}
   \caption{Validation Loss per Epoch PROC}
   \label{fig:validation-loss-per-epoch-proc}
 \end{figure}
@@ -356,7 +357,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image93.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image93.png}
   \caption{Validation F1-Score per Epoch PROC}
   \label{fig:validation-f1-score-per-epoch-proc}
 \end{figure}
@@ -365,13 +366,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahw
 
 Selanjutnya, nilai F1-score meningkat secara bertahap hingga mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.5116. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
-Duration (DRTN)
+\noindent\textbf{Duration (DRTN)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.925 tagging DRTN. Berikut hasil dari proses fine tuning.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image67.png}
+  \includegraphics[width=0.52\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image67.png}
   \caption{Hasil Eksperimen DRTN}
   \label{fig:hasil-eksperimen-drtn}
 \end{figure}
@@ -380,7 +381,7 @@ Berdasarkan Gambar 4.24, dapat dilihat model ini memiliki f1-score 0.6394 dan ni
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image102.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image102.png}
   \caption{Training Loss per Epoch DRTN}
   \label{fig:training-loss-per-epoch-drtn}
 \end{figure}
@@ -391,7 +392,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch te
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image118.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image118.png}
   \caption{Validation per Epoch DRTN}
   \label{fig:validation-per-epoch-drtn}
 \end{figure}
@@ -402,7 +403,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat hingga 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image60.png}
+  \includegraphics[width=0.80\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image60.png}
   \caption{Validation F1-Score per Epoch DRTN}
   \label{fig:validation-f1-score-per-epoch-drtn}
 \end{figure}
@@ -411,13 +412,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahw
 
 Seiring bertambahnya epoch, nilai F1-score meningkat dan mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.6630. Setelah itu, nilai F1-score cenderung stabil meskipun terdapat sedikit penurunan pada beberapa epoch. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
-Direction (DRCN)
+\noindent\textbf{Direction (DRCN)}
 
 Model ini menggunakan dataset 10.000 dataset dengan jumlah tagging sekitar 2.682 kata yang tergagging tag DRCN. Berikut adalah hasil dari proses fine tuning dapat dilihat pada gambar 4.28.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image23.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image23.png}
   \caption{Hasil Eksperimen 1 Tagging DRCN}
   \label{fig:hasil-eksperimen-1-tagging-drcn}
 \end{figure}
@@ -426,7 +427,7 @@ Berdasarkan Gambar 4.28 dapat dilihat bahwa model DRCN pada eksperimen pertama i
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image46.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image46.png}
   \caption{Training Loss per Epoch DRCN}
   \label{fig:training-loss-per-epoch-drcn}
 \end{figure}
@@ -437,7 +438,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch te
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image7.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image7.png}
   \caption{Validation Loss per Epoch DRCN}
   \label{fig:validation-loss-per-epoch-drcn}
 \end{figure}
@@ -448,7 +449,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image4.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image4.png}
   \caption{Validation F1-Score DRCN}
   \label{fig:validation-f1-score-drcn}
 \end{figure}
@@ -461,7 +462,7 @@ Model FRKW menggunakan 10.000 sama seperti model-model yang lain dengan jumlah t
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image16.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image16.png}
   \caption{Hasil Eksperimen 1 Tangging FRKW}
   \label{fig:hasil-eksperimen-1-tangging-frkw}
 \end{figure}
@@ -470,7 +471,7 @@ Berdasarkan Gambar 4.32 dapat dilihat bahwa tagging FRKW memiliki tingkat akuras
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image38.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image38.png}
   \caption{Training Loss per Epoch FRKW}
   \label{fig:training-loss-per-epoch-frkw}
 \end{figure}
@@ -481,7 +482,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch te
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image54.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image54.png}
   \caption{Validation Loss per Epoch}
   \label{fig:validation-loss-per-epoch}
 \end{figure}
@@ -492,7 +493,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image62.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image62.png}
   \caption{Validation F1-Score per Epoch FRKW}
   \label{fig:validation-f1-score-per-epoch-frkw}
 \end{figure}
@@ -509,20 +510,20 @@ Pada eksperimen kedua, peneliti mencoba untuk menambahkan layers yaitu BiLSTM. B
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image2.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image2.png}
   \caption{Setting XLM-RoBERTa-base + BiLSTM}
   \label{fig:setting-xlm-roberta-base-bilstm}
 \end{figure}
 
 Untuk setting yang lain tetap sama seperti pada eksperimen pertama. Namun ditambahkan pada pembuatan SequenceTagger ditambahkan layers BiLSTM di dalamnya seperti Gambar 4.36 diatas.Berikut adalah hasil dari proses fine tune + BiLSM pada setiap model.
 
-Disorder (DISO)
+\noindent\textbf{Disorder (DISO)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata pada 10.000 dataset sekitar 35.414 tagging DISO dengan kata lain sama seperti pada eksperimen pertama. Disini peneliti ingin menguji apakah penambahan layers pada model DISO dapat memperbaiki nilai dari accuracy, recal dan juga f1-score pada model tersebut.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image6.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image6.png}
   \caption{Hasil Eksperimen 2 DISO}
   \label{fig:hasil-eksperimen-2-diso}
 \end{figure}
@@ -531,7 +532,7 @@ Pada Gambar 4.37 dapat dilihat setelah dilakukan penambahan layers BiLSTM pada m
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image88.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image88.png}
   \caption{Training Loss per Epoch DISO - Eksperimen 2}
   \label{fig:training-loss-per-epoch-diso-eksperimen-2}
 \end{figure}
@@ -542,7 +543,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir, mes
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image35.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image35.png}
   \caption{Validation Loss per Epoch DISO - Eksperimen 2}
   \label{fig:validation-loss-per-epoch-diso-eksperimen-2}
 \end{figure}
@@ -553,7 +554,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image68.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image68.png}
   \caption{Validation F1-Score per Epoch DISO Eksperimen 2}
   \label{fig:validation-f1-score-per-epoch-diso-eksperimen-2}
 \end{figure}
@@ -562,13 +563,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model DISO, terlihat bahw
 
 Seiring bertambahnya epoch, nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-8 dengan nilai sebesar 0.7170. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DISO memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada akhir proses pelatihan.
 
-Anatomy (ANAT)
+\noindent\textbf{Anatomy (ANAT)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 14.524 tagging ANAT. Dari segi dataset yang digunakan sama seperti pada eksperimen pertama, pada eksperimen ini terdapat penambahan layers BiLSTM yang berfungsi untuk membaca konteks dari kanan dan kiri. Berikut adalah hasil dari proses fine tune + layers BiLSTM pada eksperimen kedua ANAT.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image11.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image11.png}
   \caption{Hasil Eksperimen 2 - ANAT}
   \label{fig:hasil-eksperimen-2-anat}
 \end{figure}
@@ -577,7 +578,7 @@ Pada Gambar 4.41 dapat dilihat bahwa hasil eksperimen model ANAT setelah ditamba
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image52.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image52.png}
   \caption{Training Loss per Epoch - Eksperimen 2 ANAT}
   \label{fig:training-loss-per-epoch-eksperimen-2-anat}
 \end{figure}
@@ -588,7 +589,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image79.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image79.png}
   \caption{Validation Loss per Epoch - Eksperimen 2 ANAT}
   \label{fig:validation-loss-per-epoch-eksperimen-2-anat}
 \end{figure}
@@ -599,7 +600,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image9.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image9.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 2 ANAT}
   \label{fig:validation-f1-score-per-epoch-eksperimen-2-anat}
 \end{figure}
@@ -608,13 +609,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model ANAT, terlihat bahw
 
 Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model ANAT memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
-Chemical (CHEM)
+\noindent\textbf{Chemical (CHEM)}
 
 Pada eksperimen ini menggunakan dataset 10.000 dengan tagging CHEM pada data tersebut sekitar 9.060 tagging sama seperti eksperimen pertama. Hanya menambahkan layers tambahan yaitu BiLSM. Berikut merupakan hasil dari eksperimen kedua pada model CHEM.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image78.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image78.png}
   \caption{Hasil Eksperimen Kedua - CHEM}
   \label{fig:hasil-eksperimen-kedua-chem}
 \end{figure}
@@ -623,7 +624,7 @@ Pada Gambar 4.45 dapat dilihat hasil dari f1-score adalah 0.657 dan accuracy 0.4
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image51.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image51.png}
   \caption{Training Loss per Epoch - Eksperimen 2 CHEM}
   \label{fig:training-loss-per-epoch-eksperimen-2-chem}
 \end{figure}
@@ -634,7 +635,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image17.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image17.png}
   \caption{Validation Loss per Epoch - Eksperimen 2 CHEM}
   \label{fig:validation-loss-per-epoch-eksperimen-2-chem}
 \end{figure}
@@ -645,7 +646,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image13.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image13.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 2 CHEM}
   \label{fig:validation-f1-score-per-epoch-eksperimen-2-chem}
 \end{figure}
@@ -654,13 +655,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model CHEM, terlihat bahw
 
 Selanjutnya, nilai F1-score meningkat dan cenderung stabil dengan sedikit fluktuasi pada epoch berikutnya. Model mencapai performa terbaik pada epoch ke-8 dengan nilai F1-score sebesar 0.6336. Secara keseluruhan, grafik ini menunjukkan bahwa model CHEM memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan hingga akhir proses pelatihan.
 
-Age (AGE)
+\noindent\textbf{Age (AGE)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.934 tagging AGE masih sama dengan eksperimen pertama. Berikut merupakan hasil dari eksperimen kedua.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image48.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image48.png}
   \caption{Hasil Eksperimen Kedua AGE}
   \label{fig:hasil-eksperimen-kedua-age}
 \end{figure}
@@ -669,7 +670,7 @@ Pada Gambar 4.49 dapat dilihat bahwa hasil f1-score pada eksperimen ini 0.7696 d
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image87.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image87.png}
   \caption{Training Loss per Epoch - Eksperimen 2 - AGE}
   \label{fig:training-loss-per-epoch-eksperimen-2-age}
 \end{figure}
@@ -680,7 +681,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image99.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image99.png}
   \caption{Validation Loss per Epoch - Eksperimen 2 AGE}
   \label{fig:validation-loss-per-epoch-eksperimen-2-age}
 \end{figure}
@@ -691,7 +692,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image29.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image29.png}
   \caption{Validation F1-score per Epoch - Eksperimen 2 AGE}
   \label{fig:validation-f1-score-per-epoch-eksperimen-2-age}
 \end{figure}
@@ -700,13 +701,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-10 dengan nilai sebesar 0.7802. Meskipun terdapat sedikit fluktuasi pada beberapa epoch, tren keseluruhan tetap menunjukkan peningkatan performa. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada akhir proses pelatihan.
 
-Procedure (PROC)
+\noindent\textbf{Procedure (PROC)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 2.338 tagging PROC. Berikut hasil dari proses fine tuning dengan penambahan layers BiLSTM agar model bisa membaca dari dua arah (kiri dan kanan). Berikut merupakan hasil eksperimen kedua model PROC.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image91.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image91.png}
   \caption{Hasil Eksperimen Kedua - PROC}
   \label{fig:hasil-eksperimen-kedua-proc}
 \end{figure}
@@ -715,7 +716,7 @@ Pada Gambar 4.53 mendapatkan nilai f1-score 0.474 dan nilai accuracy 0.3106. Pad
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image22.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image22.png}
   \caption{Training Loss per Epoch}
   \label{fig:training-loss-per-epoch}
 \end{figure}
@@ -726,7 +727,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image47.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image47.png}
   \caption{Validation Loss per Epoch}
   \label{fig:validation-loss-per-epoch-2}
 \end{figure}
@@ -737,7 +738,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image92.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image92.png}
   \caption{Validation F1-Score per Epoch}
   \label{fig:validation-f1-score-per-epoch}
 \end{figure}
@@ -746,13 +747,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahw
 
 Selanjutnya, nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.4732. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
-Duration (DRTN)
+\noindent\textbf{Duration (DRTN)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.925 tagging DRTN dengan menggunakan layers tambahan BiLSTM. Berikut merupakan hasil eksperimen kedua model DRTN.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image53.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image53.png}
   \caption{Hasil eksperimen kedua model DRTN}
   \label{fig:hasil-eksperimen-kedua-model-drtn}
 \end{figure}
@@ -761,7 +762,7 @@ Pada Gambar 4.57 dapat dilihat model ini mendapatkan nilai f1-score 0.6171 dan n
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image34.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image34.png}
   \caption{Training Loss per Epoch}
   \label{fig:training-loss-per-epoch-2}
 \end{figure}
@@ -772,7 +773,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image50.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image50.png}
   \caption{Validation Loss per Epoch}
   \label{fig:validation-loss-per-epoch-3}
 \end{figure}
@@ -783,7 +784,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image96.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image96.png}
   \caption{Validation F1-Score per Epoch}
   \label{fig:validation-f1-score-per-epoch-2}
 \end{figure}
@@ -792,13 +793,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahw
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.6673. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
-Direction (DRCN)
+\noindent\textbf{Direction (DRCN)}
 
 Model ini menggunakan dataset 10.000 dataset dengan jumlah tagging sekitar 2.682 kata yang tergagging tag DRCN. Berikut adalah hasil dari proses fine tuning dengan penambahan layers BiLSTM dapat dilihat pada gambar 4.61.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image71.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image71.png}
   \caption{Hasil Eksperimen Kedua - DRCN}
   \label{fig:hasil-eksperimen-kedua-drcn}
 \end{figure}
@@ -807,7 +808,7 @@ Pada Gambar diatas dapat dilihat hasil dari eksperimen ini mendapatkan nilai f1-
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image12.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image12.png}
   \caption{Training Loss per Epoch}
   \label{fig:training-loss-per-epoch-3}
 \end{figure}
@@ -818,7 +819,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image42.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image42.png}
   \caption{Validation Loss per Epoch}
   \label{fig:validation-loss-per-epoch-4}
 \end{figure}
@@ -829,7 +830,7 @@ Namun, setelah epoch ke-6, nilai validation loss cenderung meningkat hingga akhi
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image72.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image72.png}
   \caption{Validation F1-Score per Epoch}
   \label{fig:validation-f1-score-per-epoch-3}
 \end{figure}
@@ -844,7 +845,7 @@ Model FRKW menggunakan 10.000 sama seperti model-model yang lain dengan jumlah t
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image77.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image77.png}
   \caption{Hasil Eksperimen kedua - FRKW}
   \label{fig:hasil-eksperimen-kedua-frkw}
 \end{figure}
@@ -853,7 +854,7 @@ Pada Gambar 4.65 dapat dilihat hasil dari eksperimen model FRKW memiliki nilai f
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image80.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image80.png}
   \caption{Training Loss per Epoch}
   \label{fig:training-loss-per-epoch-4}
 \end{figure}
@@ -864,7 +865,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image64.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image64.png}
   \caption{Validation Loss per Epoch}
   \label{fig:validation-loss-per-epoch-5}
 \end{figure}
@@ -881,20 +882,20 @@ Pada eksperimen ketiga peneliti mencoba untuk menambahkan layers CRF (Conditiona
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image105.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image105.png}
   \caption{Pengaturan Penambahan Layers CRF}
   \label{fig:pengaturan-penambahan-layers-crf}
 \end{figure}
 
 Untuk setting yang lain tetap sama seperti pada eksperimen pertama dan kedua. Namun ditambahkan pada pembuatan SequenceTagger ditambahkan layers CRF di dalamnya seperti Gambar 4.68 diatas. Berikut adalah hasil dari proses fine tune + BiLSM + CRF pada setiap model.
 
-Disorder (DISO)
+\noindent\textbf{Disorder (DISO)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata pada 10.000 dataset sekitar 35.414 tagging DISO dengan kata lain sama seperti pada eksperimen pertama dan kedua. Disini peneliti ingin menguji apakah penambahan layers CRF pada model DISO dapat memperbaiki nilai dari accuracy, recal dan juga f1-score pada model tersebut.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image10.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image10.png}
   \caption{Hasil Eksperimen 3 - DISO}
   \label{fig:hasil-eksperimen-3-diso}
 \end{figure}
@@ -903,7 +904,7 @@ Pada Gambar 4.69 padat dilihat model DISO dengan penambahan layers BiLSTM dan CR
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image44.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image44.png}
   \caption{Training Loss per Epoch - Eksperimen 3 DISO}
   \label{fig:training-loss-per-epoch-eksperimen-3-diso}
 \end{figure}
@@ -914,7 +915,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image74.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image74.png}
   \caption{Validation Loss per Epoch - Eksperimen 3 DISO}
   \label{fig:validation-loss-per-epoch-eksperimen-3-diso}
 \end{figure}
@@ -925,7 +926,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image1.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image1.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 3 DISO}
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-diso}
 \end{figure}
@@ -934,13 +935,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model DISO, terlihat bahw
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.7254. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan pada epoch terakhir. Secara keseluruhan, grafik ini menunjukkan bahwa model DISO memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada akhir proses pelatihan.
 
-Anatomy (ANAT)
+\noindent\textbf{Anatomy (ANAT)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 14.524 tagging ANAT. Dari segi dataset yang digunakan sama seperti pada eksperimen pertama dan kedua, pada eksperimen ini terdapat penambahan layers BiLSTM + CRF yang berfungsi untuk membaca konteks dari kanan dan kiri serta validation antar tagging label nya. Berikut adalah hasil dari proses fine tune + layers BiLSTM + CRF pada eksperimen kedua ANAT.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image33.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image33.png}
   \caption{Hasil Eksperimen 3 Model ANAT}
   \label{fig:hasil-eksperimen-3-model-anat}
 \end{figure}
@@ -949,7 +950,7 @@ Pada Gambar 4.73 ini dapat dilihat hasil dari eksperimen ketiga model ANAT yang 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image112.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image112.png}
   \caption{Training Loss per Epoch - Eksperimen 3 ANAT}
   \label{fig:training-loss-per-epoch-eksperimen-3-anat}
 \end{figure}
@@ -960,7 +961,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image82.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image82.png}
   \caption{Validation Loss per Epoch - Eksperimen 3 ANAT}
   \label{fig:validation-loss-per-epoch-eksperimen-3-anat}
 \end{figure}
@@ -971,7 +972,7 @@ Namun, setelah epoch ke-5, nilai validation loss cenderung meningkat secara bert
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image36.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image36.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 3 ANAT}
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-anat}
 \end{figure}
@@ -980,13 +981,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model ANAT, terlihat bahw
 
 Nilai F1-score mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.7839. Setelah itu, nilai F1-score sedikit menurun pada epoch terakhir, namun masih berada pada tingkat yang relatif tinggi. Secara keseluruhan, grafik ini menunjukkan bahwa model ANAT memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada akhir proses pelatihan.
 
-Chemical (CHEM)
+\noindent\textbf{Chemical (CHEM)}
 
 Pada eksperimen ini menggunakan dataset 10.000 dengan tagging CHEM pada data tersebut sekitar 9.060 tagging sama seperti eksperimen pertama. Hanya menambahkan layers tambahan yaitu BiLSM + CRF. Berikut merupakan hasil dari eksperimen ketiga pada model CHEM.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image3.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image3.png}
   \caption{Hasil Eksperimen 3 Model CHEM}
   \label{fig:hasil-eksperimen-3-model-chem}
 \end{figure}
@@ -995,7 +996,7 @@ Pada Gambar 4.77 dapat dilihat hasil dari eksperimen ketiga pembuatan model CHEM
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image97.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image97.png}
   \caption{Training Loss per Epoch - Eksperimen 3 CHEM}
   \label{fig:training-loss-per-epoch-eksperimen-3-chem}
 \end{figure}
@@ -1006,7 +1007,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image111.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image111.png}
   \caption{Validation Loss per Epoch - Eksperimen 3 CHEM}
   \label{fig:validation-loss-per-epoch-eksperimen-3-chem}
 \end{figure}
@@ -1017,7 +1018,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image5.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image5.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 3 CHEM}
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-chem}
 \end{figure}
@@ -1026,13 +1027,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model CHEM, terlihat bahw
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.6487. Setelah itu, nilai F1-score sedikit menurun pada epoch terakhir, namun tetap berada pada tingkat yang relatif stabil. Secara keseluruhan, grafik ini menunjukkan bahwa model CHEM memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada akhir proses pelatihan.
 
-Age (AGE)
+\noindent\textbf{Age (AGE)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.934 tagging AGE masih sama dengan eksperimen pertama dan kedua. Berikut merupakan hasil dari eksperimen ketiga.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image83.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image83.png}
   \caption{Hasil Eksperimen 3 model AGE}
   \label{fig:hasil-eksperimen-3-model-age}
 \end{figure}
@@ -1041,7 +1042,7 @@ Pada Gambar 4.81 dapat dilihat hasil dari eksperimen ketiga yang mendapatkan nil
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image66.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image66.png}
   \caption{Training Loss per Epoch - Eksperimen 3 AGE}
   \label{fig:training-loss-per-epoch-eksperimen-3-age}
 \end{figure}
@@ -1052,7 +1053,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image56.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image56.png}
   \caption{Validation Loss per Epoch - Eksperimen 3 AGE}
   \label{fig:validation-loss-per-epoch-eksperimen-3-age}
 \end{figure}
@@ -1063,7 +1064,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image31.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image31.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 3 AGE}
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-age}
 \end{figure}
@@ -1072,13 +1073,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa
 
 Nilai F1-score mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.7872. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
-Procedure (PROC)
+\noindent\textbf{Procedure (PROC)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 2.338 tagging PROC. Berikut hasil dari proses fine tuning dengan penambahan layers BiLSTM + CRF agar model bisa membaca dari dua arah (kiri dan kanan) dan mengenali label secara independen. Berikut merupakan hasil eksperimen kedua model PROC.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image59.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image59.png}
   \caption{Hasil Eksperimen 3 model PROC}
   \label{fig:hasil-eksperimen-3-model-proc}
 \end{figure}
@@ -1087,7 +1088,7 @@ Pada Gambar 4.84 dapat dilihat hasil dari eksperimen 3 pada model PROC yang memi
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image8.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image8.png}
   \caption{Training Loss per Epoch - Eksperimen 3 PROC}
   \label{fig:training-loss-per-epoch-eksperimen-3-proc}
 \end{figure}
@@ -1098,7 +1099,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image73.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image73.png}
   \caption{Validation Loss per Epoch - Eksperimen 3 PROC}
   \label{fig:validation-loss-per-epoch-eksperimen-3-proc}
 \end{figure}
@@ -1109,7 +1110,7 @@ Namun, setelah itu nilai validation loss cenderung berfluktuasi dan kemudian men
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image109.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image109.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 3 PROC}
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-proc}
 \end{figure}
@@ -1118,13 +1119,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahw
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-8 dengan nilai sebesar 0.4944. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan hingga akhir proses pelatihan.
 
-Duration (DRTN)
+\noindent\textbf{Duration (DRTN)}
 
 Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 9.925 tagging DRTN dengan menggunakan layers tambahan BiLSTM + CRF. Berikut merupakan hasil eksperimen ketigamodel DRTN.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image37.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image37.png}
   \caption{Hasil Eksperimen 3 Model DRTN}
   \label{fig:hasil-eksperimen-3-model-drtn}
 \end{figure}
@@ -1133,7 +1134,7 @@ Pada Gambar 4.88 dapat dilihat hasil dari eksperimen ketiga model DRTN yang memi
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image55.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image55.png}
   \caption{Training Loss per Epoch - Eksperimen 3 DRTN}
   \label{fig:training-loss-per-epoch-eksperimen-3-drtn}
 \end{figure}
@@ -1144,7 +1145,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image106.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image106.png}
   \caption{Validation Loss per Epoch - Eksperimen 3 DRTN}
   \label{fig:validation-loss-per-epoch-eksperimen-3-drtn}
 \end{figure}
@@ -1155,7 +1156,7 @@ Namun, setelah epoch ke-4, nilai validation loss cenderung meningkat secara bert
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image75.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image75.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 3 DRTN}
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-drtn}
 \end{figure}
@@ -1164,13 +1165,13 @@ Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahw
 
 Nilai F1-score mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.6813. Setelah itu, nilai F1-score cenderung mengalami sedikit penurunan dan fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
-Direction (DRCN)
+\noindent\textbf{Direction (DRCN)}
 
 Model ini menggunakan dataset 10.000 dataset dengan jumlah tagging sekitar 2.682 kata yang tergagging tag DRCN. Berikut adalah hasil dari proses fine tuning dengan penambahan layers BiLSTM + CRF dapat dilihat pada Gambar 4.92.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image103.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image103.png}
   \caption{Hasil Eksperimen 3 Model DRCN}
   \label{fig:hasil-eksperimen-3-model-drcn}
 \end{figure}
@@ -1179,7 +1180,7 @@ Pada Gambar 4.92 dapat dilihat hasil dari eksperimen ketiga model DRCN yang memi
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image84.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image84.png}
   \caption{Training Loss per Epoch - Eksperimen 3 DRCN}
   \label{fig:training-loss-per-epoch-eksperimen-3-drcn}
 \end{figure}
@@ -1190,7 +1191,7 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image32.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image32.png}
   \caption{Validation Loss per Epoch - Eksperimen 3 DRCN}
   \label{fig:validation-loss-per-epoch-eksperimen-3-drcn}
 \end{figure}
@@ -1201,7 +1202,7 @@ Namun, setelah epoch ke-5, nilai validation loss cenderung meningkat dengan bebe
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image76.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image76.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 3 DRCN}
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-drcn}
 \end{figure}
@@ -1216,7 +1217,7 @@ Model FRKW menggunakan 10.000 sama seperti model-model yang lain dengan jumlah t
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image45.png}
+  \includegraphics[width=0.38\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image45.png}
   \caption{Hasil Eksperimen 3 Model FRKW}
   \label{fig:hasil-eksperimen-3-model-frkw}
 \end{figure}
@@ -1225,7 +1226,7 @@ Pada Gambar 4.96 dapat dilihat hasil dari eksperimen ketiga model FRKW yang memi
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image43.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image43.png}
   \caption{Training Loss per Epoch - Eksperimen 3 FRKW}
   \label{fig:training-loss-per-epoch-eksperimen-3-frkw}
 \end{figure}
@@ -1236,7 +1237,7 @@ Selanjutnya, nilai loss cenderung menurun hingga epoch-epoch berikutnya, meskipu
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image100.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image100.png}
   \caption{Validation Loss per Epoch - Eksperimen 3 FRKW}
   \label{fig:validation-loss-per-epoch-eksperimen-3-frkw}
 \end{figure}
@@ -1247,7 +1248,7 @@ Nilai validation loss mencapai titik terendah pada sekitar epoch ke-6, yang meng
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image30.png}
+  \includegraphics[width=0.68\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image30.png}
   \caption{Validation F1-Score per Epoch - Eksperimen 3 FRKW}
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-frkw}
 \end{figure}
@@ -1268,7 +1269,7 @@ Setup load semua model ketika startup
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image115.png}
+  \includegraphics[width=0.90\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image115.png}
   \caption{Setup SequenceTagger Load}
   \label{fig:setup-sequencetagger-load}
 \end{figure}
@@ -1279,7 +1280,7 @@ Pembuatan endpoint predict untuk menggabungkan semua response dari 8 model terse
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image18.png}
+  \includegraphics[width=0.90\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image18.png}
   \caption{Endpoint Predict}
   \label{fig:endpoint-predict}
 \end{figure}
@@ -1290,7 +1291,7 @@ Testing Menggunakan Postman
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image70.png}
+  \includegraphics[width=0.90\textwidth,height=0.70\textheight,keepaspectratio]{figures/docx/image70.png}
   \caption{Testing dengan Postman}
   \label{fig:testing-dengan-postman}
 \end{figure}
@@ -1503,3 +1504,9 @@ Temuan ini menegaskan bahwa performa model tidak hanya ditentukan oleh arsitektu
 Dengan demikian, pendekatan one tagging one model (CollaboNET style) yang digunakan dalam penelitian ini menjadi relevan, karena memungkinkan setiap model mempelajari karakteristik spesifik dari satu entitas secara lebih fokus, sehingga dapat mengurangi bias terhadap entitas dominan dan meningkatkan kemampuan generalisasi model pada entitas yang lebih kompleks.
 
 Secara keseluruhan, analisis ini menunjukkan bahwa meskipun model telah mampu mengekstraksi berbagai jenis entitas medis, masih diperlukan optimalisasi lebih lanjut terutama pada entitas kontekstual melalui peningkatan kualitas dataset, penanganan data imbalance, serta eksplorasi arsitektur yang lebih adaptif terhadap variasi bahasa medis non-formal.
+
+
+
+
+
+
