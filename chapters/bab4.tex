@@ -3,15 +3,15 @@
 %============================================================
 \chapter{EKSPERIMEN DAN ANALISIS}
 
-Bab ini menguraikan secara komprehensif tentang metodologi eksperimen yang dilakukan untuk mengevaluasi sistem otomatis pembuatan model BioNER untuk ekstraksi informasi medis dari sebuah teks medis. Uraian meliputi parameter eksperimen yang digunakan, karakteristik data pembelajaran, skenario pengujian, spesifikasi peralatan, serta analisis mendalam terhadap hasil yang diperoleh. Analisis yang dilakukan dengan menghubungkan kembali temuan eksperimen dengan permasalahan penelitian yang telah diidentifikasi sebelumnya, yaitu mendapatkan akurasi tertinggi untuk 8 label medis dalam model BioNER untuk mengekstraksi informasi medis pada teks naratif.
+Bab ini menguraikan secara komprehensif tentang metodologi eksperimen yang dilakukan untuk mengevaluasi sistem otomatis pembuatan model \textit{BioNER} untuk ekstraksi informasi medis dari sebuah teks medis. Uraian meliputi parameter eksperimen yang digunakan, karakteristik data pembelajaran, skenario pengujian, spesifikasi peralatan, serta analisis mendalam terhadap hasil yang diperoleh. Analisis yang dilakukan dengan menghubungkan kembali temuan eksperimen dengan permasalahan penelitian yang telah diidentifikasi sebelumnya, yaitu mendapatkan akurasi tertinggi untuk 8 label medis dalam model \textit{BioNER} untuk mengekstraksi informasi medis pada teks naratif.
 
 \section{PARAMETER EKSPERIMEN}
 
-Eksperimen dilakukan untuk mengevaluasi kinerja model BioNER dalam menghasilkan klasifikasi tagging yang sudah di define di bab 3. Parameter - parameter eksperimen yang digunakan meliputi pembuatan dataset, konfigurasi model, penanganan data imbalance dengan CollaboNET Style.
+Eksperimen dilakukan untuk mengevaluasi kinerja model \textit{BioNER} dalam menghasilkan klasifikasi tagging yang sudah di define di bab 3. Parameter - parameter eksperimen yang digunakan meliputi pembuatan dataset, konfigurasi model, penanganan data imbalance dengan CollaboNET Style.
 
 \subsection{Pembuatan Dataset}
 
-Eksperimen pada penelitian ini menggunakan dataset sebanyak kurang lebih 10.000 data yang diperoleh dari platform HuggingFace. Data yang diperoleh masih berupa data mentah dalam bentuk teks naratif konsultasi kesehatan, sehingga belum dapat langsung digunakan untuk proses pelatihan model BioNER. Oleh karena itu, peneliti melakukan tahap pelabelan data terlebih dahulu agar setiap token pada kalimat memiliki anotasi entitas medis yang sesuai dengan skema yang telah dirancang pada Bab III.
+Eksperimen pada penelitian ini menggunakan dataset sebanyak kurang lebih 10.000 data yang diperoleh dari platform HuggingFace. Data yang diperoleh masih berupa data mentah dalam bentuk teks naratif konsultasi kesehatan, sehingga belum dapat langsung digunakan untuk proses pelatihan model \textit{BioNER}. Oleh karena itu, peneliti melakukan tahap pelabelan data terlebih dahulu agar setiap token pada kalimat memiliki anotasi entitas medis yang sesuai dengan skema yang telah dirancang pada Bab III.
 
 \begin{figure}[H]
   \centering
@@ -20,21 +20,21 @@ Eksperimen pada penelitian ini menggunakan dataset sebanyak kurang lebih 10.000 
   \label{fig:tools-labelstudio}
 \end{figure}
 
-Proses anotasi dilakukan menggunakan tools Label Studio sebagai media utama pelabelan dataset. Label Studio dipilih karena menyediakan antarmuka anotasi yang fleksibel, mendukung pelabelan berbasis token untuk tugas Named Entity Recognition, serta memudahkan peneliti dalam mengelola data dalam jumlah besar. Pada penelitian ini, pelabelan dilakukan menggunakan skema BIO Tagging (Begin, Inside, Outside) untuk delapan entitas medis yang telah ditetapkan, yaitu Disorder (DISO), Anatomy (ANAT), Chemical (CHEM), Age (AGE), Procedure (PROC), Duration (DRTN), Direction (DRCN), dan Frequency (FRKW).
+Proses anotasi dilakukan menggunakan tools Label Studio sebagai media utama pelabelan dataset. Label Studio dipilih karena menyediakan antarmuka anotasi yang fleksibel, mendukung pelabelan berbasis token untuk tugas \textit{Named Entity Recognition}, serta memudahkan peneliti dalam mengelola data dalam jumlah besar. Pada penelitian ini, pelabelan dilakukan menggunakan skema BIO Tagging (Begin, Inside, Outside) untuk delapan entitas medis yang telah ditetapkan, yaitu Disorder (DISO), Anatomy (ANAT), Chemical (CHEM), Age (AGE), Procedure (PROC), Duration (DRTN), Direction (DRCN), dan Frequency (FRKW).
 
 Untuk mempercepat proses pelabelan terhadap sekitar 10.000 data, peneliti tidak sepenuhnya melakukan anotasi secara manual. Peneliti memanfaatkan OpenAI API yang diintegrasikan ke dalam Label Studio untuk menghasilkan prediksi awal tagging pada data mentah. Dengan mekanisme ini, sistem terlebih dahulu memberikan saran label terhadap token-token yang diperkirakan termasuk ke dalam salah satu dari delapan entitas medis. Hasil prediksi tersebut kemudian tidak langsung digunakan sebagai label akhir, melainkan tetap melalui proses verifikasi, koreksi, dan penyempurnaan secara manual oleh peneliti. Pendekatan ini membuat proses anotasi menjadi lebih efisien tanpa mengurangi kontrol kualitas terhadap data yang dihasilkan.
 
 Penggunaan prediksi awal pada proses anotasi juga membantu peneliti dalam menjaga konsistensi pelabelan, terutama pada entitas yang sering muncul berulang dalam bentuk kata atau frasa yang mirip. Selain itu, metode ini mempercepat pekerjaan anotasi pada dataset yang berukuran cukup besar, sehingga peneliti dapat lebih fokus pada proses validasi terhadap kasus-kasus yang ambigu atau sulit diprediksi secara otomatis. Dengan demikian, dataset yang dihasilkan bersifat semi-manual, yaitu menggabungkan bantuan prediksi otomatis dengan pemeriksaan langsung oleh peneliti.
 
-Hasil akhir dari tahap ini adalah dataset beranotasi yang siap digunakan pada eksperimen pelatihan model BioNER. Dataset tersebut menjadi komponen penting dalam penelitian ini karena kualitas anotasi yang baik akan sangat memengaruhi kemampuan model dalam mempelajari pola entitas medis dari teks konsultasi dokter dan pasien. Oleh sebab itu, tahap pembuatan dataset tidak hanya berfungsi sebagai persiapan data, tetapi juga menjadi fondasi utama dalam keseluruhan proses eksperimen.
+Hasil akhir dari tahap ini adalah dataset beranotasi yang siap digunakan pada eksperimen pelatihan model \textit{BioNER}. Dataset tersebut menjadi komponen penting dalam penelitian ini karena kualitas anotasi yang baik akan sangat memengaruhi kemampuan model dalam mempelajari pola entitas medis dari teks konsultasi dokter dan pasien. Oleh sebab itu, tahap pembuatan dataset tidak hanya berfungsi sebagai persiapan data, tetapi juga menjadi fondasi utama dalam keseluruhan proses eksperimen.
 
 \subsection{Konfigurasi Model}
 
-Pada penelitian ini, konfigurasi model disusun untuk menguji pengaruh penambahan lapisan sekuensial terhadap performa Biomedical Named Entity Recognition (BioNER) pada teks konsultasi medis berbahasa Indonesia. Model dasar yang digunakan pada seluruh eksperimen adalah XLM-RoBERTa-base sebagai model pralatih utama. Pemilihan XLM-RoBERTa-base didasarkan pada kemampuannya dalam merepresentasikan konteks bahasa secara multilingual, sehingga dinilai sesuai untuk menangani variasi bahasa pada data percakapan dokter dan pasien. Proses eksperimen dilakukan dalam tiga skenario arsitektur, yaitu fine-tuning XLM-RoBERTa-base, fine-tuning XLM-RoBERTa-base dengan tambahan BiLSTM, dan fine-tuning XLM-RoBERTa-base dengan tambahan BiLSTM serta CRF.
+Pada penelitian ini, konfigurasi model disusun untuk menguji pengaruh penambahan lapisan sekuensial terhadap performa Biomedical \textit{Named Entity Recognition} (\textit{BioNER}) pada teks konsultasi medis berbahasa Indonesia. Model dasar yang digunakan pada seluruh eksperimen adalah XLM-RoBERTa-base sebagai model pralatih utama. Pemilihan XLM-RoBERTa-base didasarkan pada kemampuannya dalam merepresentasikan konteks bahasa secara multilingual, sehingga dinilai sesuai untuk menangani variasi bahasa pada data percakapan dokter dan pasien. Proses eksperimen dilakukan dalam tiga skenario arsitektur, yaitu fine-tuning XLM-RoBERTa-base, fine-tuning XLM-RoBERTa-base dengan tambahan BiLSTM, dan fine-tuning XLM-RoBERTa-base dengan tambahan BiLSTM serta CRF.
 
 Pada eksperimen pertama, model dibangun dengan pendekatan fine-tuning murni menggunakan XLM-RoBERTa-base tanpa penambahan lapisan BiLSTM maupun CRF. Pada tahap ini, representasi token diperoleh langsung dari keluaran transformer, kemudian digunakan untuk melakukan klasifikasi entitas. Konfigurasi ini bertujuan untuk menjadikan model transformer sebagai baseline utama, sehingga dapat diketahui kemampuan dasar XLM-RoBERTa-base dalam mengenali entitas medis tanpa bantuan lapisan sekuensial tambahan. Dengan pendekatan ini, model diharapkan mampu menangkap konteks global kalimat melalui mekanisme self-attention yang dimiliki oleh arsitektur transformer.
 
-Pada eksperimen kedua, arsitektur dasar XLM-RoBERTa-base diperkaya dengan penambahan lapisan Bidirectional Long Short-Term Memory (BiLSTM). Penambahan BiLSTM dilakukan untuk meningkatkan kemampuan model dalam memahami hubungan antar token secara berurutan dari dua arah, yaitu dari kiri ke kanan dan dari kanan ke kiri. Dengan demikian, model tidak hanya mengandalkan konteks global dari transformer, tetapi juga memperoleh informasi urutan lokal yang penting dalam proses pelabelan entitas. Dalam konfigurasi ini, lapisan BiLSTM digunakan dengan hidden size 256 dan bidirectional = True, sedangkan CRF belum diaktifkan. Eksperimen ini dilakukan untuk melihat sejauh mana penambahan BiLSTM mampu meningkatkan kualitas prediksi dibandingkan dengan fine-tuning murni.
+Pada eksperimen kedua, arsitektur dasar XLM-RoBERTa-base diperkaya dengan penambahan lapisan Bidirectional \textit{Long Short-Term Memory} (BiLSTM). Penambahan BiLSTM dilakukan untuk meningkatkan kemampuan model dalam memahami hubungan antar token secara berurutan dari dua arah, yaitu dari kiri ke kanan dan dari kanan ke kiri. Dengan demikian, model tidak hanya mengandalkan konteks global dari transformer, tetapi juga memperoleh informasi urutan lokal yang penting dalam proses pelabelan entitas. Dalam konfigurasi ini, lapisan BiLSTM digunakan dengan hidden size 256 dan bidirectional = True, sedangkan CRF belum diaktifkan. Eksperimen ini dilakukan untuk melihat sejauh mana penambahan BiLSTM mampu meningkatkan kualitas prediksi dibandingkan dengan fine-tuning murni.
 
 Pada eksperimen ketiga, arsitektur model dikembangkan lebih lanjut dengan menambahkan lapisan Conditional Random Field (CRF) di atas keluaran BiLSTM. Kombinasi XLM-RoBERTa-base + BiLSTM + CRF bertujuan untuk memanfaatkan keunggulan masing-masing komponen, yaitu transformer untuk representasi kontekstual, BiLSTM untuk pemodelan dependensi urutan token, dan CRF untuk menghasilkan prediksi label yang lebih konsisten pada level sekuens. Lapisan CRF sangat penting dalam tugas NER karena mampu mempertimbangkan keterkaitan antar label, misalnya memastikan bahwa label berawalan I- tidak muncul tanpa didahului label B- yang sesuai. Dengan demikian, penambahan CRF diharapkan dapat memperbaiki konsistensi struktur prediksi BIO tagging yang dihasilkan model.
 
@@ -47,7 +47,7 @@ Secara umum, seluruh eksperimen menggunakan konfigurasi dasar pelatihan yang sam
   \label{fig:konfigurasi-train-model}
 \end{figure}
 
-Melalui tiga konfigurasi tersebut, penelitian ini bertujuan untuk menganalisis pengaruh setiap penambahan lapisan terhadap performa ekstraksi entitas medis. Eksperimen pertama digunakan sebagai acuan dasar, eksperimen kedua menguji kontribusi BiLSTM terhadap pemahaman urutan token, sedangkan eksperimen ketiga mengevaluasi pengaruh kombinasi BiLSTM dan CRF dalam menghasilkan prediksi label yang lebih akurat dan konsisten. Dengan pendekatan bertahap ini, diharapkan dapat diperoleh konfigurasi model yang paling optimal untuk kebutuhan BioNER pada data percakapan konsultasi medis.
+Melalui tiga konfigurasi tersebut, penelitian ini bertujuan untuk menganalisis pengaruh setiap penambahan lapisan terhadap performa ekstraksi entitas medis. Eksperimen pertama digunakan sebagai acuan dasar, eksperimen kedua menguji kontribusi BiLSTM terhadap pemahaman urutan token, sedangkan eksperimen ketiga mengevaluasi pengaruh kombinasi BiLSTM dan CRF dalam menghasilkan prediksi label yang lebih akurat dan konsisten. Dengan pendekatan bertahap ini, diharapkan dapat diperoleh konfigurasi model yang paling optimal untuk kebutuhan \textit{BioNER} pada data percakapan konsultasi medis.
 
 \subsection{Penanganan Data Imbalance}
 
@@ -94,11 +94,11 @@ November : Pembuatan API untuk menggabungkan 8 model yang sudah dibuat untuk men
 
 \section{SPESIFIKASI PERLATAN UJI COBA}
 
-Untuk mendukung pelaksanaan eksperimen, sistem dibuat dan diuji menggunakan perangkat dengan spesifikasi perangkat keras dan perangkat lunak yang memadai guna menjalakan proses training data serta operasi backend dan frontend.
+Untuk mendukung pelaksanaan eksperimen, sistem dibuat dan diuji menggunakan perangkat dengan spesifikasi perangkat keras dan perangkat lunak yang memadai guna menjalakan proses training data serta operasi \textit{backend} dan frontend.
 
 \subsection{Perangkat Keras}
 
-Perangkat keras yang digunakan dalam eksperimen ini dipecah menjadi 2 yaitu perangkat keras yang digunakan untuk train model dan juga perangkat keras yang digunakan sebagai service backend. Detail spesifikasinya disajikan di tabel 4.2 berikut :
+Perangkat keras yang digunakan dalam eksperimen ini dipecah menjadi 2 yaitu perangkat keras yang digunakan untuk train model dan juga perangkat keras yang digunakan sebagai service \textit{backend}. Detail spesifikasinya disajikan di tabel 4.2 berikut :
 
 \begin{longtblr}[caption={Spesifikasi Perangkat Keras}, label={tab:spesifikasi-perangkat-keras}]{colspec={X X X}, width=\textwidth}
     Komponen & Training Model & Backend \\
@@ -113,7 +113,7 @@ Adanya GPU NVIDIA T4 pada Google Colab sangat cukup untuk proses training data n
 
 \subsection{Perangkat Lunak}
 
-Eskperimen ini melibatkan berbagai komponen perangkat lunak yang digunakan untuk pengembangan dan eksekusi. Lingkungan pengembangan backend dilakukan dengan Pycham sebagai editor utama, serta Postman untuk pengujian API. Bahasa pemrograman yang digunakan terdiri dari Python 3.10 untuk backend. Proses training model dilakukan menggunakan service Google Colab Rincian perangkat lunak ditunjukkan dalam tabel 4.3.
+Eskperimen ini melibatkan berbagai komponen perangkat lunak yang digunakan untuk pengembangan dan eksekusi. Lingkungan pengembangan \textit{backend} dilakukan dengan Pycham sebagai editor utama, serta Postman untuk pengujian API. Bahasa pemrograman yang digunakan terdiri dari Python 3.10 untuk \textit{backend}. Proses training model dilakukan menggunakan service Google Colab Rincian perangkat lunak ditunjukkan dalam tabel 4.3.
 
 \begin{longtblr}[caption={Spesifikasi Perangkat Lunak}, label={tab:spesifikasi-perangkat-lunak}]{colspec={X X}, width=\textwidth}
     Komponen & Detail \\
@@ -180,11 +180,11 @@ Selanjutnya, penurunan loss berlangsung secara bertahap dan stabil, menandakan b
   \label{fig:grafik-validation-loss-per-epoch-diso}
 \end{figure}
 
-Berdasarkan Gambar 4.8 yang menampilkan grafik validation loss per epoch, dapat dilihat bahwa nilai validation loss pada awalnya mengalami penurunan dari epoch 1 hingga mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal pelatihan.
+Berdasarkan Gambar 4.8 yang menampilkan grafik \textit{validation} loss per epoch, dapat dilihat bahwa nilai \textit{validation} loss pada awalnya mengalami penurunan dari epoch 1 hingga mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal pelatihan.
 
-Namun, setelah epoch ke-3, nilai validation loss mulai meningkat secara bertahap hingga epoch terakhir. Peningkatan ini mengindikasikan bahwa model mulai mengalami overfitting, yaitu kondisi di mana model terlalu menyesuaikan diri dengan data training sehingga performanya terhadap data validasi menurun.
+Namun, setelah epoch ke-3, nilai \textit{validation} loss mulai meningkat secara bertahap hingga epoch terakhir. Peningkatan ini mengindikasikan bahwa model mulai mengalami overfitting, yaitu kondisi di mana model terlalu menyesuaikan diri dengan data training sehingga performanya terhadap data validasi menurun.
 
-Dengan demikian, dapat disimpulkan bahwa performa optimal model berdasarkan validation loss berada pada sekitar epoch ke-3, sehingga penambahan epoch setelah titik tersebut tidak memberikan peningkatan performa, melainkan justru menurunkan kemampuan generalisasi model.
+Dengan demikian, dapat disimpulkan bahwa performa optimal model berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3, sehingga penambahan epoch setelah titik tersebut tidak memberikan peningkatan performa, melainkan justru menurunkan kemampuan generalisasi model.
 
 \begin{figure}[H]
   \centering
@@ -193,7 +193,7 @@ Dengan demikian, dapat disimpulkan bahwa performa optimal model berdasarkan vali
   \label{fig:grafik-validation-f1-score-per-epoch-diso}
 \end{figure}
 
-Berdasarkan Gambar 4.9 yang menampilkan grafik validation F1-score per epoch, dapat dilihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar dalam data.
+Berdasarkan Gambar 4.9 yang menampilkan grafik \textit{validation} F1-score per epoch, dapat dilihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar dalam data.
 
 Setelah itu, nilai F1-score cenderung meningkat secara bertahap dengan fluktuasi kecil pada beberapa epoch, yang menandakan proses pembelajaran yang stabil. Pada epoch ke-10, model mencapai nilai F1-score tertinggi sebesar 0.7102, sehingga dapat dianggap sebagai epoch terbaik dalam pelatihan ini. Secara keseluruhan, grafik ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik dan terus mengalami peningkatan performa hingga akhir proses pelatihan.
 
@@ -228,9 +228,9 @@ Selanjutnya, penurunan loss yang lebih landai dan stabil pada epoch berikutnya m
   \label{fig:grafik-validation-loss-per-epoch}
 \end{figure}
 
-Berdasarkan Gambar 4.12 yang menampilkan grafik validation loss per epoch untuk model ANAT, terlihat bahwa nilai loss pada awal pelatihan mengalami penurunan hingga mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal.
+Berdasarkan Gambar 4.12 yang menampilkan grafik \textit{validation} loss per epoch untuk model ANAT, terlihat bahwa nilai loss pada awal pelatihan mengalami penurunan hingga mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, dapat disimpulkan bahwa performa optimal model ANAT berdasarkan validation loss berada pada sekitar epoch ke-3.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, dapat disimpulkan bahwa performa optimal model ANAT berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3.
 
 \noindent\textbf{Chemical (CHEM)}
 
@@ -259,7 +259,7 @@ Berdasarkan hasil pengujian akhir, model CHEM memperoleh nilai Test Micro F1 seb
   \label{fig:grafik-validation-f1-score-per-epoch-chem}
 \end{figure}
 
-Berdasarkan Gambar 4.15 yang menampilkan grafik validation F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score mengalami peningkatan pada awal pelatihan, meskipun sempat terjadi fluktuasi pada beberapa epoch. Hal ini menunjukkan bahwa model masih dalam proses penyesuaian terhadap pola data.
+Berdasarkan Gambar 4.15 yang menampilkan grafik \textit{validation} F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score mengalami peningkatan pada awal pelatihan, meskipun sempat terjadi fluktuasi pada beberapa epoch. Hal ini menunjukkan bahwa model masih dalam proses penyesuaian terhadap pola data.
 
 Seiring bertambahnya epoch, nilai F1-score cenderung stabil dan menunjukkan peningkatan secara bertahap. Model mencapai performa terbaik pada epoch ke-10 dengan nilai F1-score sebesar 0.6365. Secara keseluruhan, grafik ini menunjukkan bahwa model CHEM memiliki kemampuan generalisasi yang cukup baik dan mengalami peningkatan performa hingga akhir proses pelatihan.
 
@@ -305,9 +305,9 @@ Setelah itu, nilai loss terus menurun secara bertahap dan relatif stabil hingga 
   \label{fig:validation-loss-per-epoch-age}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch pada Gambar 4.18, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch pada Gambar 4.18, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan validation loss berada pada sekitar epoch ke-4.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan \textit{validation} loss berada pada sekitar epoch ke-4.
 
 \begin{figure}[H]
   \centering
@@ -316,7 +316,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-age}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, yang menunjukkan model dengan cepat mampu mempelajari pola data.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, yang menunjukkan model dengan cepat mampu mempelajari pola data.
 
 Selanjutnya, nilai F1-score cenderung stabil dengan sedikit fluktuasi, dan mencapai performa terbaik pada epoch ke-6 dengan nilai F1-score sebesar 0.7856. Setelah itu, nilai F1-score relatif stabil namun tidak mengalami peningkatan signifikan. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
@@ -351,9 +351,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch te
   \label{fig:validation-loss-per-epoch-proc}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch pada gambar 4.22, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2 hingga ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch pada gambar 4.22, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2 hingga ke-3. Hal ini menunjukkan bahwa model mampu melakukan generalisasi dengan baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan validation loss berada pada sekitar epoch ke-2 hingga ke-3.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan \textit{validation} loss berada pada sekitar epoch ke-2 hingga ke-3.
 
 \begin{figure}[H]
   \centering
@@ -362,7 +362,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-proc}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score mengalami peningkatan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data prosedur.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score mengalami peningkatan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola dasar pada data prosedur.
 
 Selanjutnya, nilai F1-score meningkat secara bertahap hingga mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.5116. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
@@ -397,9 +397,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch te
   \label{fig:validation-per-epoch-drtn}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan validation loss berada pada sekitar epoch ke-5.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan \textit{validation} loss berada pada sekitar epoch ke-5.
 
 \begin{figure}[H]
   \centering
@@ -408,7 +408,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat hingga 
   \label{fig:validation-f1-score-per-epoch-drtn}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score mengalami fluktuasi pada awal pelatihan, yang menunjukkan proses penyesuaian model terhadap pola data.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score mengalami fluktuasi pada awal pelatihan, yang menunjukkan proses penyesuaian model terhadap pola data.
 
 Seiring bertambahnya epoch, nilai F1-score meningkat dan mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.6630. Setelah itu, nilai F1-score cenderung stabil meskipun terdapat sedikit penurunan pada beberapa epoch. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
@@ -423,7 +423,7 @@ Model ini menggunakan dataset 10.000 dataset dengan jumlah tagging sekitar 2.682
   \label{fig:hasil-eksperimen-1-tagging-drcn}
 \end{figure}
 
-Berdasarkan Gambar 4.28 dapat dilihat bahwa model DRCN pada eksperimen pertama ini mendapatkan hasil hasil akhir nilai f1-Score 0.5577 dengan accuracy 0.3867 dengan epoch terbaik pada epoch ke 7 dengan nilai f1-score 0.6474. Berikut adalah rincian dari training loss, validation, dan f1-score per epoch.
+Berdasarkan Gambar 4.28 dapat dilihat bahwa model DRCN pada eksperimen pertama ini mendapatkan hasil hasil akhir nilai f1-Score 0.5577 dengan accuracy 0.3867 dengan epoch terbaik pada epoch ke 7 dengan nilai f1-score 0.6474. Berikut adalah rincian dari training loss, \textit{validation}, dan f1-score per epoch.
 
 \begin{figure}[H]
   \centering
@@ -443,9 +443,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch te
   \label{fig:validation-loss-per-epoch-drcn}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan validation loss berada pada sekitar epoch ke-5.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan \textit{validation} loss berada pada sekitar epoch ke-5.
 
 \begin{figure}[H]
   \centering
@@ -454,7 +454,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-drcn}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score mengalami fluktuasi pada awal pelatihan, yang menunjukkan proses penyesuaian model terhadap pola data. Seiring bertambahnya epoch, nilai F1-score meningkat dan mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.6474. Setelah itu, nilai F1-score cenderung sedikit menurun dan berfluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRCN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score mengalami fluktuasi pada awal pelatihan, yang menunjukkan proses penyesuaian model terhadap pola data. Seiring bertambahnya epoch, nilai F1-score meningkat dan mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.6474. Setelah itu, nilai F1-score cenderung sedikit menurun dan berfluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRCN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
 Frekuensi (FRKW)
 
@@ -487,9 +487,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap dan stabil hingga epoch te
   \label{fig:validation-loss-per-epoch}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model FRKW berdasarkan validation loss berada pada sekitar epoch ke-3.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model FRKW berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3.
 
 \begin{figure}[H]
   \centering
@@ -498,7 +498,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-frkw}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model FRKW, terlihat bahwa nilai F1-score mengalami peningkatan signifikan setelah beberapa epoch awal, khususnya mulai dari epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model mulai mampu menangkap pola data dengan lebih baik.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model FRKW, terlihat bahwa nilai F1-score mengalami peningkatan signifikan setelah beberapa epoch awal, khususnya mulai dari epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model mulai mampu menangkap pola data dengan lebih baik.
 
 Nilai F1-score kemudian terus meningkat hingga mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.4780. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model FRKW mengalami peningkatan performa yang cukup baik dan mencapai kondisi optimal pada pertengahan proses pelatihan.
 
@@ -548,9 +548,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir, mes
   \label{fig:validation-loss-per-epoch-diso-eksperimen-2}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model DISO, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model DISO, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DISO berdasarkan validation loss berada pada sekitar epoch ke-3.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DISO berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3.
 
 \begin{figure}[H]
   \centering
@@ -559,7 +559,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-diso-eksperimen-2}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model DISO, terlihat bahwa nilai F1-score mengalami peningkatan yang cukup signifikan pada awal pelatihan, yang menunjukkan model semakin mampu mengenali pola data dengan baik.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model DISO, terlihat bahwa nilai F1-score mengalami peningkatan yang cukup signifikan pada awal pelatihan, yang menunjukkan model semakin mampu mengenali pola data dengan baik.
 
 Seiring bertambahnya epoch, nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-8 dengan nilai sebesar 0.7170. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DISO memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada akhir proses pelatihan.
 
@@ -594,9 +594,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-2-anat}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2 hingga ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2 hingga ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model ANAT berdasarkan validation loss berada pada sekitar epoch ke-2 hingga ke-3.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model ANAT berdasarkan \textit{validation} loss berada pada sekitar epoch ke-2 hingga ke-3.
 
 \begin{figure}[H]
   \centering
@@ -605,7 +605,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-eksperimen-2-anat}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model ANAT, terlihat bahwa nilai F1-score mengalami peningkatan yang konsisten sejak awal pelatihan. Hal ini menunjukkan bahwa model semakin mampu mengenali pola data anatomi dengan baik. Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.7773.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model ANAT, terlihat bahwa nilai F1-score mengalami peningkatan yang konsisten sejak awal pelatihan. Hal ini menunjukkan bahwa model semakin mampu mengenali pola data anatomi dengan baik. Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.7773.
 
 Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model ANAT memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
@@ -640,9 +640,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-2-chem}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model CHEM berdasarkan validation loss berada pada sekitar epoch ke-3.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model CHEM berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3.
 
 \begin{figure}[H]
   \centering
@@ -651,7 +651,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-eksperimen-2-chem}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score mengalami peningkatan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola data entitas kimia.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score mengalami peningkatan yang sangat signifikan pada awal pelatihan, khususnya dari epoch 1 ke epoch 2. Hal ini menunjukkan bahwa model dengan cepat mampu mempelajari pola data entitas kimia.
 
 Selanjutnya, nilai F1-score meningkat dan cenderung stabil dengan sedikit fluktuasi pada epoch berikutnya. Model mencapai performa terbaik pada epoch ke-8 dengan nilai F1-score sebesar 0.6336. Secara keseluruhan, grafik ini menunjukkan bahwa model CHEM memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan hingga akhir proses pelatihan.
 
@@ -686,9 +686,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-2-age}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model AGE, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model AGE, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan validation loss berada pada sekitar epoch ke-3.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3.
 
 \begin{figure}[H]
   \centering
@@ -697,7 +697,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-eksperimen-2-age}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan yang konsisten sejak awal pelatihan. Hal ini menunjukkan bahwa model semakin mampu mengenali pola data usia dengan baik.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan yang konsisten sejak awal pelatihan. Hal ini menunjukkan bahwa model semakin mampu mengenali pola data usia dengan baik.
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-10 dengan nilai sebesar 0.7802. Meskipun terdapat sedikit fluktuasi pada beberapa epoch, tren keseluruhan tetap menunjukkan peningkatan performa. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada akhir proses pelatihan.
 
@@ -732,9 +732,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-2}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan validation loss berada pada sekitar epoch ke-3 hingga ke-4.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3 hingga ke-4.
 
 \begin{figure}[H]
   \centering
@@ -743,7 +743,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, terutama hingga sekitar epoch ke-4, yang menunjukkan model mulai mampu mengenali pola data dengan lebih baik.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, terutama hingga sekitar epoch ke-4, yang menunjukkan model mulai mampu mengenali pola data dengan lebih baik.
 
 Selanjutnya, nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.4732. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
@@ -778,9 +778,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-3}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan validation loss berada pada sekitar epoch ke-3 hingga ke-4.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3 hingga ke-4.
 
 \begin{figure}[H]
   \centering
@@ -789,7 +789,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-2}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score mengalami peningkatan yang signifikan pada awal pelatihan, yang menunjukkan model mulai mampu mengenali pola data dengan baik.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score mengalami peningkatan yang signifikan pada awal pelatihan, yang menunjukkan model mulai mampu mengenali pola data dengan baik.
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.6673. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
@@ -824,9 +824,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-4}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
 
-Namun, setelah epoch ke-6, nilai validation loss cenderung meningkat hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan validation loss berada pada sekitar epoch ke-6.
+Namun, setelah epoch ke-6, nilai \textit{validation} loss cenderung meningkat hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan \textit{validation} loss berada pada sekitar epoch ke-6.
 
 \begin{figure}[H]
   \centering
@@ -835,7 +835,7 @@ Namun, setelah epoch ke-6, nilai validation loss cenderung meningkat hingga akhi
   \label{fig:validation-f1-score-per-epoch-3}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, kemudian berfluktuasi pada beberapa epoch berikutnya.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score mengalami peningkatan signifikan pada awal pelatihan, kemudian berfluktuasi pada beberapa epoch berikutnya.
 
 Nilai F1-score mencapai performa terbaik pada epoch ke-5 dengan nilai sebesar 0.6107. Setelah itu, nilai F1-score cenderung menurun secara bertahap hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRCN mencapai performa optimal pada pertengahan proses pelatihan, namun mengalami sedikit penurunan performa pada epoch selanjutnya.
 
@@ -870,9 +870,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-5}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
 
-Namun, setelah epoch ke-6, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model FRKW berdasarkan validation loss berada pada sekitar epoch ke-6.
+Namun, setelah epoch ke-6, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model FRKW berdasarkan \textit{validation} loss berada pada sekitar epoch ke-6.
 
 Berdasarkan hasil eksperimen kedua pada model DISO hingga FRKW, penambahan lapisan BiLSTM menunjukkan kontribusi dalam meningkatkan kemampuan model untuk memahami konteks secara dua arah, baik dari sisi kiri maupun kanan token. Hal ini berimplikasi pada peningkatan nilai F1-score dan akurasi pada beberapa model. Namun demikian, performa model tidak semata-mata dipengaruhi oleh jumlah label (tagging), melainkan juga oleh distribusi dan keseimbangan data pada masing-masing label. Model dengan jumlah label yang lebih banyak cenderung memiliki kompleksitas yang lebih tinggi, sehingga memerlukan data yang memadai agar dapat mencapai performa optimal, sedangkan jumlah label yang lebih sedikit tidak selalu menjamin peningkatan kinerja model.
 
@@ -920,9 +920,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-3-diso}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model DISO, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model DISO, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap awal.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DISO berdasarkan validation loss berada pada sekitar epoch ke-3.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DISO berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3.
 
 \begin{figure}[H]
   \centering
@@ -931,13 +931,13 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-diso}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model DISO, terlihat bahwa nilai F1-score mengalami peningkatan yang cukup signifikan pada awal pelatihan, menunjukkan model mulai mampu mengenali pola data dengan baik.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model DISO, terlihat bahwa nilai F1-score mengalami peningkatan yang cukup signifikan pada awal pelatihan, menunjukkan model mulai mampu mengenali pola data dengan baik.
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.7254. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan pada epoch terakhir. Secara keseluruhan, grafik ini menunjukkan bahwa model DISO memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada akhir proses pelatihan.
 
 \noindent\textbf{Anatomy (ANAT)}
 
-Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 14.524 tagging ANAT. Dari segi dataset yang digunakan sama seperti pada eksperimen pertama dan kedua, pada eksperimen ini terdapat penambahan layers BiLSTM + CRF yang berfungsi untuk membaca konteks dari kanan dan kiri serta validation antar tagging label nya. Berikut adalah hasil dari proses fine tune + layers BiLSTM + CRF pada eksperimen kedua ANAT.
+Model ini menggunakan 10.000 dataset dengan jumlah tagging kata sekitar 14.524 tagging ANAT. Dari segi dataset yang digunakan sama seperti pada eksperimen pertama dan kedua, pada eksperimen ini terdapat penambahan layers BiLSTM + CRF yang berfungsi untuk membaca konteks dari kanan dan kiri serta \textit{validation} antar tagging label nya. Berikut adalah hasil dari proses fine tune + layers BiLSTM + CRF pada eksperimen kedua ANAT.
 
 \begin{figure}[H]
   \centering
@@ -966,9 +966,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-3-anat}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model ANAT, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
 
-Namun, setelah epoch ke-5, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model ANAT berdasarkan validation loss berada pada sekitar epoch ke-5.
+Namun, setelah epoch ke-5, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model ANAT berdasarkan \textit{validation} loss berada pada sekitar epoch ke-5.
 
 \begin{figure}[H]
   \centering
@@ -977,7 +977,7 @@ Namun, setelah epoch ke-5, nilai validation loss cenderung meningkat secara bert
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-anat}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model ANAT, terlihat bahwa nilai F1-score meningkat secara konsisten sejak awal pelatihan, menunjukkan kemampuan model yang semakin baik dalam mengenali pola data.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model ANAT, terlihat bahwa nilai F1-score meningkat secara konsisten sejak awal pelatihan, menunjukkan kemampuan model yang semakin baik dalam mengenali pola data.
 
 Nilai F1-score mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.7839. Setelah itu, nilai F1-score sedikit menurun pada epoch terakhir, namun masih berada pada tingkat yang relatif tinggi. Secara keseluruhan, grafik ini menunjukkan bahwa model ANAT memiliki kemampuan generalisasi yang sangat baik dan mencapai performa optimal pada akhir proses pelatihan.
 
@@ -1012,9 +1012,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-3-chem}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model CHEM, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-3 hingga ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model CHEM berdasarkan validation loss berada pada sekitar epoch ke-3 hingga ke-4.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model CHEM berdasarkan \textit{validation} loss berada pada sekitar epoch ke-3 hingga ke-4.
 
 \begin{figure}[H]
   \centering
@@ -1023,7 +1023,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-chem}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, menunjukkan model mulai mampu mengenali pola data dengan baik.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model CHEM, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, menunjukkan model mulai mampu mengenali pola data dengan baik.
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-9 dengan nilai sebesar 0.6487. Setelah itu, nilai F1-score sedikit menurun pada epoch terakhir, namun tetap berada pada tingkat yang relatif stabil. Secara keseluruhan, grafik ini menunjukkan bahwa model CHEM memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada akhir proses pelatihan.
 
@@ -1058,9 +1058,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-3-age}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model AGE, terlihat bahwa nilai loss mengalami penurunan setelah awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6 hingga ke-7. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model AGE, terlihat bahwa nilai loss mengalami penurunan setelah awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-6 hingga ke-7. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
 
-Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan validation loss berada pada sekitar epoch ke-6 hingga ke-7.
+Namun, setelah epoch tersebut, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model AGE berdasarkan \textit{validation} loss berada pada sekitar epoch ke-6 hingga ke-7.
 
 \begin{figure}[H]
   \centering
@@ -1069,7 +1069,7 @@ Namun, setelah epoch tersebut, nilai validation loss cenderung meningkat secara 
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-age}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan pada awal pelatihan, kemudian berfluktuasi pada beberapa epoch berikutnya.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model AGE, terlihat bahwa nilai F1-score mengalami peningkatan pada awal pelatihan, kemudian berfluktuasi pada beberapa epoch berikutnya.
 
 Nilai F1-score mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.7872. Setelah itu, nilai F1-score cenderung stabil dengan sedikit penurunan hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model AGE memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
@@ -1104,9 +1104,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-3-proc}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model PROC, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-2. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap awal.
 
-Namun, setelah itu nilai validation loss cenderung berfluktuasi dan kemudian meningkat secara konsisten hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan validation loss berada pada sekitar epoch ke-2.
+Namun, setelah itu nilai \textit{validation} loss cenderung berfluktuasi dan kemudian meningkat secara konsisten hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model PROC berdasarkan \textit{validation} loss berada pada sekitar epoch ke-2.
 
 \begin{figure}[H]
   \centering
@@ -1115,7 +1115,7 @@ Namun, setelah itu nilai validation loss cenderung berfluktuasi dan kemudian men
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-proc}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, menunjukkan bahwa model mulai mampu mengenali pola data dengan baik.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model PROC, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, menunjukkan bahwa model mulai mampu mengenali pola data dengan baik.
 
 Nilai F1-score terus meningkat hingga mencapai performa terbaik pada epoch ke-8 dengan nilai sebesar 0.4944. Setelah itu, nilai F1-score cenderung stabil dengan sedikit fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model PROC memiliki kemampuan generalisasi yang cukup baik dan mencapai performa optimal pada pertengahan hingga akhir proses pelatihan.
 
@@ -1150,9 +1150,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-3-drtn}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model DRTN, terlihat bahwa nilai loss mengalami penurunan pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-4. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang baik pada tahap tersebut.
 
-Namun, setelah epoch ke-4, nilai validation loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan validation loss berada pada sekitar epoch ke-4.
+Namun, setelah epoch ke-4, nilai \textit{validation} loss cenderung meningkat secara bertahap hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRTN berdasarkan \textit{validation} loss berada pada sekitar epoch ke-4.
 
 \begin{figure}[H]
   \centering
@@ -1161,7 +1161,7 @@ Namun, setelah epoch ke-4, nilai validation loss cenderung meningkat secara bert
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-drtn}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score meningkat secara konsisten pada awal pelatihan, menunjukkan peningkatan kemampuan model dalam mengenali pola data.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model DRTN, terlihat bahwa nilai F1-score meningkat secara konsisten pada awal pelatihan, menunjukkan peningkatan kemampuan model dalam mengenali pola data.
 
 Nilai F1-score mencapai performa terbaik pada epoch ke-6 dengan nilai sebesar 0.6813. Setelah itu, nilai F1-score cenderung mengalami sedikit penurunan dan fluktuasi hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRTN memiliki kemampuan generalisasi yang baik dan mencapai performa optimal pada pertengahan proses pelatihan.
 
@@ -1196,9 +1196,9 @@ Selanjutnya, nilai loss terus menurun secara bertahap hingga epoch terakhir deng
   \label{fig:validation-loss-per-epoch-eksperimen-3-drcn}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model DRCN, terlihat bahwa nilai loss mengalami fluktuasi pada awal pelatihan dan mencapai titik terendah pada sekitar epoch ke-5. Hal ini menunjukkan bahwa model memiliki kemampuan generalisasi yang cukup baik pada tahap tersebut.
 
-Namun, setelah epoch ke-5, nilai validation loss cenderung meningkat dengan beberapa fluktuasi hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan validation loss berada pada sekitar epoch ke-5.
+Namun, setelah epoch ke-5, nilai \textit{validation} loss cenderung meningkat dengan beberapa fluktuasi hingga akhir pelatihan. Peningkatan ini mengindikasikan adanya gejala overfitting, di mana model semakin menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun. Secara keseluruhan, performa optimal model DRCN berdasarkan \textit{validation} loss berada pada sekitar epoch ke-5.
 
 \begin{figure}[H]
   \centering
@@ -1207,7 +1207,7 @@ Namun, setelah epoch ke-5, nilai validation loss cenderung meningkat dengan bebe
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-drcn}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, yang menunjukkan peningkatan kemampuan model dalam mengenali pola data.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model DRCN, terlihat bahwa nilai F1-score meningkat secara signifikan pada awal pelatihan, yang menunjukkan peningkatan kemampuan model dalam mengenali pola data.
 
 Nilai F1-score mencapai performa terbaik pada epoch ke-7 dengan nilai sebesar 0.6133. Setelah itu, nilai F1-score cenderung menurun secara bertahap hingga akhir pelatihan. Secara keseluruhan, grafik ini menunjukkan bahwa model DRCN mencapai performa optimal pada pertengahan proses pelatihan, namun mengalami sedikit penurunan performa pada epoch selanjutnya.
 
@@ -1242,9 +1242,9 @@ Selanjutnya, nilai loss cenderung menurun hingga epoch-epoch berikutnya, meskipu
   \label{fig:validation-loss-per-epoch-eksperimen-3-frkw}
 \end{figure}
 
-Berdasarkan grafik validation loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami penurunan signifikan pada awal pelatihan, terutama dari epoch 1 ke epoch 2. Penurunan ini menunjukkan bahwa model mulai mampu melakukan generalisasi dengan baik terhadap data validasi.
+Berdasarkan grafik \textit{validation} loss per epoch untuk model FRKW, terlihat bahwa nilai loss mengalami penurunan signifikan pada awal pelatihan, terutama dari epoch 1 ke epoch 2. Penurunan ini menunjukkan bahwa model mulai mampu melakukan generalisasi dengan baik terhadap data validasi.
 
-Nilai validation loss mencapai titik terendah pada sekitar epoch ke-6, yang mengindikasikan performa terbaik model pada data validasi. Setelah itu, nilai loss cenderung meningkat secara bertahap hingga epoch terakhir. Kenaikan validation loss setelah epoch ke-6 menunjukkan adanya indikasi overfitting, di mana model mulai terlalu menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun.
+Nilai \textit{validation} loss mencapai titik terendah pada sekitar epoch ke-6, yang mengindikasikan performa terbaik model pada data validasi. Setelah itu, nilai loss cenderung meningkat secara bertahap hingga epoch terakhir. Kenaikan \textit{validation} loss setelah epoch ke-6 menunjukkan adanya indikasi overfitting, di mana model mulai terlalu menyesuaikan diri dengan data training sehingga performanya pada data validasi menurun.
 
 \begin{figure}[H]
   \centering
@@ -1253,7 +1253,7 @@ Nilai validation loss mencapai titik terendah pada sekitar epoch ke-6, yang meng
   \label{fig:validation-f1-score-per-epoch-eksperimen-3-frkw}
 \end{figure}
 
-Berdasarkan grafik validation F1-score per epoch untuk model FRKW, terlihat bahwa nilai F1-score pada awal pelatihan masih sangat rendah dan cenderung fluktuatif hingga sekitar epoch ke-6. Hal ini menunjukkan bahwa model belum mampu mengenali pola dengan baik pada tahap awal.
+Berdasarkan grafik \textit{validation} F1-score per epoch untuk model FRKW, terlihat bahwa nilai F1-score pada awal pelatihan masih sangat rendah dan cenderung fluktuatif hingga sekitar epoch ke-6. Hal ini menunjukkan bahwa model belum mampu mengenali pola dengan baik pada tahap awal.
 
 Terjadi peningkatan yang sangat signifikan mulai epoch ke-7, di mana nilai F1-score melonjak drastis. Nilai tertinggi dicapai pada epoch ke-8 dengan F1-score sebesar sekitar 0,2712, yang menunjukkan performa terbaik model pada data validasi. Setelah epoch ke-8, nilai F1-score sedikit menurun dan cenderung stabil, yang mengindikasikan bahwa model mulai mencapai titik optimal dan tidak mengalami peningkatan performa yang signifikan lagi.
 
@@ -1315,7 +1315,7 @@ Berdasarkan keseluruhan rangkaian eksperimen yang telah dilakukan pada penelitia
 
 Hasil eksperimen menunjukkan bahwa variasi konfigurasi arsitektur memberikan pengaruh yang signifikan terhadap performa model. Pada konfigurasi baseline, yaitu fine-tuning model XLM-RoBERTa tanpa penambahan layer, model telah mampu menghasilkan performa yang cukup baik. Hal ini disebabkan oleh kemampuan transformer dalam membangun representasi kontekstual yang kuat, khususnya pada teks berbahasa Indonesia yang bersifat tidak terstruktur.
 
-Namun demikian, penambahan layer Bidirectional Long Short-Term Memory (BiLSTM) menunjukkan peningkatan performa pada beberapa label entitas. BiLSTM mampu menangkap dependensi sekuensial secara dua arah, sehingga model dapat memahami hubungan antar token dalam konteks lokal dengan lebih baik, terutama pada struktur kalimat medis yang kompleks dan tidak baku. Selanjutnya, konfigurasi dengan penambahan Conditional Random Field (CRF) di atas layer BiLSTM menghasilkan performa yang paling optimal dan stabil. CRF berperan dalam memodelkan ketergantungan antar label output, sehingga mampu menghasilkan urutan tag BIO yang lebih konsisten. Dengan demikian, kombinasi XLM-RoBERTa, BiLSTM, dan CRF terbukti efektif dalam meningkatkan kualitas prediksi pada tugas sequence labeling seperti BioNER.
+Namun demikian, penambahan layer Bidirectional \textit{Long Short-Term Memory} (BiLSTM) menunjukkan peningkatan performa pada beberapa label entitas. BiLSTM mampu menangkap dependensi sekuensial secara dua arah, sehingga model dapat memahami hubungan antar token dalam konteks lokal dengan lebih baik, terutama pada struktur kalimat medis yang kompleks dan tidak baku. Selanjutnya, konfigurasi dengan penambahan Conditional Random Field (CRF) di atas layer BiLSTM menghasilkan performa yang paling optimal dan stabil. CRF berperan dalam memodelkan ketergantungan antar label output, sehingga mampu menghasilkan urutan tag BIO yang lebih konsisten. Dengan demikian, kombinasi XLM-RoBERTa, BiLSTM, dan CRF terbukti efektif dalam meningkatkan kualitas prediksi pada tugas sequence labeling seperti \textit{BioNER}.
 
 \subsection{Analisis Pengaruh Penambahan Dataset}
 
@@ -1335,7 +1335,21 @@ Selain itu, hasil dari masing-masing model kemudian digabungkan melalui mekanism
 
 \subsection{Analisis Performa Berdasarkan Jenis Entitas}
 
-Berdasarkan hasil evaluasi, performa model bervariasi pada setiap jenis entitas, yang dipengaruhi oleh beberapa faktor seperti distribusi data, kompleksitas linguistik, dan konteks penggunaan dalam kalimat.
+Berdasarkan hasil evaluasi, performa model bervariasi pada setiap jenis entitas, yang dipengaruhi oleh distribusi data, kompleksitas linguistik, dan tingkat kejelasan konteks dalam kalimat medis. Untuk memberikan gambaran umum terlebih dahulu, Tabel~\ref{tab:rekap-kumulatif-per-eksperimen} merangkum performa kumulatif seluruh entitas pada setiap eksperimen.
+
+\begin{table}[H]
+  \caption{Rekapitulasi Kumulatif Performa Semua Entitas per Eksperimen}
+  \label{tab:rekap-kumulatif-per-eksperimen}
+  \centering
+  \begin{tblr}{colspec={X X X X}, width=\textwidth}
+    Eksperimen & F1-score & Recall & Precision \\
+    Eksperimen Pertama (base fine-tuning) & 0.6299 & 0.6228 & 0.6390 \\
+    Eksperimen Kedua (fine-tuning + BiLSTM) & 0.6131 & 0.6167 & 0.6103 \\
+    Eksperimen Ketiga (fine-tuning + BiLSTM + CRF) & 0.5906 & 0.5858 & 0.5963 \\
+  \end{tblr}
+\end{table}
+
+Berdasarkan tabel tersebut, eksperimen pertama menghasilkan performa kumulatif tertinggi dibanding dua eksperimen lainnya. Hal ini menunjukkan bahwa konfigurasi base fine-tuning masih menjadi baseline yang paling stabil untuk seluruh label secara keseluruhan. Pada eksperimen kedua dan ketiga, penambahan lapisan BiLSTM serta CRF belum memberikan peningkatan yang konsisten terhadap agregasi performa semua entitas.
 
 \begin{itemize}[leftmargin=1.27cm, itemsep=0pt, topsep=0pt]
     \item Entitas utama (DISO, ANAT) memiliki performa tertinggi karena dominasi data dan konteks yang lebih jelas.
@@ -1343,7 +1357,7 @@ Berdasarkan hasil evaluasi, performa model bervariasi pada setiap jenis entitas,
     \item Entitas kontekstual (AGE, DRTN, FRKW, DRCN) memiliki performa lebih rendah karena variasi penulisan dan keterbatasan data.
 \end{itemize}
 
-Hal ini menunjukkan bahwa performa model tidak hanya ditentukan oleh arsitektur, tetapi juga oleh karakteristik dataset yang digunakan. Berikut merupakan tabel perbandingan f1-score, recal dan precision dari semua eksperimen.
+Hal ini menunjukkan bahwa performa model tidak hanya ditentukan oleh arsitektur, tetapi juga oleh karakteristik dataset yang digunakan. Berikut merupakan tabel perbandingan F1-score, recall, dan precision dari semua eksperimen untuk masing-masing jenis entitas.
 
 \subsubsection*{Disorder (DISO)}
 
@@ -1479,7 +1493,7 @@ Pada eksperimen kedua, penambahan lapisan BiLSTM justru menyebabkan penurunan pe
 
 Penurunan performa yang lebih drastis terlihat pada eksperimen ketiga dengan penambahan CRF, di mana F1-score turun tajam menjadi 0,1475, dengan recall 0,1524 dan precision 0,1428. Kondisi ini menunjukkan bahwa integrasi CRF justru memperburuk kemampuan model secara signifikan, baik dalam mendeteksi maupun dalam menjaga ketepatan prediksi. Secara keseluruhan, konfigurasi terbaik untuk label FRKW tetap terdapat pada eksperimen pertama, sementara penambahan BiLSTM dan CRF tidak hanya gagal meningkatkan performa, tetapi juga menyebabkan degradasi yang cukup besar. Temuan ini mengindikasikan bahwa label FRKW kemungkinan memiliki keterbatasan data atau pola yang sulit dipelajari oleh model dengan arsitektur yang lebih kompleks.
 
-Berdasarkan hasil evaluasi performa model terhadap masing-masing jenis entitas, dapat disimpulkan bahwa kemampuan model BioNER dalam mengenali entitas medis sangat dipengaruhi oleh karakteristik linguistik, kompleksitas konteks, serta distribusi data pada setiap entitas.
+Berdasarkan hasil evaluasi performa model terhadap masing-masing jenis entitas, dapat disimpulkan bahwa kemampuan model \textit{BioNER} dalam mengenali entitas medis sangat dipengaruhi oleh karakteristik linguistik, kompleksitas konteks, serta distribusi data pada setiap entitas.
 
 Secara umum, entitas yang bersifat utama dan eksplisit secara klinis, seperti DISO (disorder/penyakit) dan ANAT (anatomi), menunjukkan performa yang relatif lebih stabil dan tinggi. Hal ini disebabkan oleh frekuensi kemunculan yang lebih dominan dalam dataset serta pola bahasa yang lebih konsisten, sehingga lebih mudah dipelajari oleh model.
 
@@ -1506,7 +1520,94 @@ Dengan demikian, pendekatan one tagging one model (CollaboNET style) yang diguna
 Secara keseluruhan, analisis ini menunjukkan bahwa meskipun model telah mampu mengekstraksi berbagai jenis entitas medis, masih diperlukan optimalisasi lebih lanjut terutama pada entitas kontekstual melalui peningkatan kualitas dataset, penanganan data imbalance, serta eksplorasi arsitektur yang lebih adaptif terhadap variasi bahasa medis non-formal.
 
 
+\subsection{Analisis \textit{LLM} dengan context Tagging dari \textit{BioNER}}
+
+Pada pengujian ini, hasil ekstraksi entitas medis dari \textit{BioNER} digunakan sebagai konteks tambahan untuk \textit{LLM}. Tujuan pengujian adalah melihat pengaruh \\textit{context tagging} terhadap kualitas analisis \textit{LLM}, khususnya pada diagnosis utama, diagnosis banding, dan rekomendasi klinis. Dengan adanya \\textit{context tagging}, informasi penting dari teks naratif pasien ditandai terlebih dahulu sehingga \textit{LLM} memperoleh representasi input yang lebih terstruktur.
+
+Gambar~\ref{fig:bab4-llm-teks-pasien-bioner} menunjukkan teks pasien yang telah diberi \textit{highlight} berdasarkan hasil tagging \textit{BioNER}. Pada contoh ini, \textit{BioNER} berhasil menandai 17 entitas medis penting yang tersebar di dalam narasi pasien.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/bab4_llm_teks_pasien_bioner.jpeg}
+  \caption{Teks pasien dengan \textit{highlight} entitas medis hasil tagging \textit{BioNER}.}
+  \label{fig:bab4-llm-teks-pasien-bioner}
+\end{figure}
+
+Berdasarkan Gambar~\ref{fig:bab4-llm-teks-pasien-bioner}, beberapa informasi klinis penting yang berhasil ditandai antara lain usia pasien 28 tahun, usia kehamilan sekitar 30 minggu, durasi keluhan sekitar 3 hari, keluhan jantung berdebar, dada terasa tidak enak, sesak, pusing, sakit kepala bagian belakang kepala, pandangan kabur, serta pembengkakan pada kaki. Selain itu, riwayat tidak memiliki tekanan darah tinggi sebelumnya juga menjadi informasi penting karena dapat memperkuat dugaan bahwa gangguan yang muncul berkaitan dengan kondisi kehamilan. Struktur informasi seperti ini membantu \textit{LLM} untuk lebih mudah mempertahankan detail klinis yang tersebar di sepanjang teks naratif.
+
+Gambar~\ref{fig:bab4-llm-with-tagging-diagnosis} dan Gambar~\ref{fig:bab4-llm-with-tagging-rekomendasi} menunjukkan hasil analisis \textit{LLM} ketika diberikan konteks tambahan berupa hasil tagging dari \textit{BioNER}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/bab4_llm_with_tagging_diagnosis.jpeg}
+  \caption{Hasil analisis \textit{LLM} dengan \textit{context tagging} \textit{BioNER} pada bagian diagnosis dan diagnosis banding.}
+  \label{fig:bab4-llm-with-tagging-diagnosis}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/bab4_llm_with_tagging_rekomendasi.jpeg}
+  \caption{Hasil analisis \textit{LLM} dengan \textit{context tagging} \textit{BioNER} pada bagian rekomendasi klinis.}
+  \label{fig:bab4-llm-with-tagging-rekomendasi}
+\end{figure}
+
+Pada skenario dengan \\textit{context tagging}, \textit{LLM} menghasilkan diagnosis utama berupa \textit{preeklampsia}. Diagnosis tersebut didukung oleh kombinasi informasi usia kehamilan sekitar 30 minggu, sakit kepala yang menetap, gangguan penglihatan berupa pandangan kabur dan silau, edema pada kaki, serta tidak adanya riwayat hipertensi sebelumnya. Pola tersebut selaras dengan gejala klinis yang sering menjadi perhatian pada kasus hipertensi dalam kehamilan.
+
+Selain diagnosis utama, hasil dengan \\textit{context tagging} juga menghasilkan diagnosis banding yang lebih beragam, seperti gangguan irama jantung, anemia defisiensi besi, hipertensi gestasional, sindrom angina kehamilan, dan penyakit tiroid. Hal ini menunjukkan bahwa ketika entitas klinis penting telah diberi penekanan oleh \textit{BioNER}, \textit{LLM} cenderung lebih sistematis dalam menghubungkan gejala utama dengan kemungkinan kondisi lain yang relevan.
+
+Rekomendasi klinis yang dihasilkan pada skenario ini juga lebih lengkap. \textit{LLM} menyarankan pemantauan tekanan darah secara berkala, pemeriksaan proteinuria, evaluasi fungsi ginjal dan hati, pemeriksaan trombosit untuk menilai kemungkinan \\textit{HELLP syndrome}, \textit{USG obstetri} untuk memantau kondisi janin dan aliran darah plasenta, rujukan ke dokter spesialis kandungan, pertimbangan rawat inap jika terdapat tanda bahaya, pemberian antihipertensi yang aman pada kehamilan sesuai \\textit{guideline}, pemantauan gejala neurologis, edukasi tanda bahaya \textit{preeklampsia}, kehati-hatian penggunaan obat, serta konsultasi neurologi jika gejala memburuk. Kelengkapan ini mengindikasikan bahwa \\textit{context tagging} dapat membantu \textit{LLM} menjaga lebih banyak detail klinis selama proses \textit{inferensi}.
+
+Sebagai pembanding, Gambar~\ref{fig:bab4-llm-no-tagging} menunjukkan hasil analisis \textit{LLM} tanpa tambahan \textit{context tagging} dari \textit{BioNER}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/bab4_llm_no_tagging.jpeg}
+  \caption{Hasil analisis \textit{LLM} tanpa \textit{context tagging} \textit{BioNER}.}
+  \label{fig:bab4-llm-no-tagging}
+\end{figure}
+
+Pada skenario tanpa \\textit{context tagging}, \textit{LLM} tetap menghasilkan diagnosis utama berupa \textit{preeklampsia}. Hasil ini menunjukkan bahwa teks pasien pada dasarnya telah memuat gejala utama yang cukup kuat untuk mengarahkan model pada diagnosis tersebut. Namun demikian, keluaran tanpa \\textit{context tagging} terlihat lebih ringkas. Diagnosis banding yang muncul lebih sedikit, yaitu terutama sindrom angina kehamilan dan penyakit tiroid, sedangkan rekomendasi klinis yang diberikan juga tidak selengkap skenario dengan \\textit{context tagging}.
+
+Untuk memperjelas perbedaan kedua skenario, Tabel~\ref{tab:perbandingan-llm-tagging} menyajikan ringkasan perbandingan hasil \textit{LLM} dengan dan tanpa \textit{context tagging} dari \textit{BioNER}.
+
+\begin{longtblr}[caption={Perbandingan hasil analisis \textit{LLM} dengan dan tanpa \textit{context tagging} \textit{BioNER}}, label={tab:perbandingan-llm-tagging}]{colspec={X[1.2] X[2.2] X[2.2]}, width=\textwidth}
+    Aspek & Dengan \textit{context tagging} \textit{BioNER} & Tanpa \textit{context tagging} \textit{BioNER} \\
+    Diagnosis utama & Menghasilkan diagnosis utama \textit{preeklampsia} dengan dasar klinis yang dijelaskan lebih eksplisit. & Menghasilkan diagnosis utama \textit{preeklampsia} dengan penjelasan yang lebih ringkas. \\
+    Dasar klinis & Lebih jelas mengaitkan usia kehamilan, gejala neurologis, edema kaki, dan riwayat hipertensi. & Tetap mengaitkan gejala utama, tetapi penekanan terhadap entitas klinis penting tidak sekuat skenario dengan tagging. \\
+    Diagnosis banding & Lebih beragam, mencakup gangguan irama jantung, anemia defisiensi besi, hipertensi gestasional, sindrom angina kehamilan, dan penyakit tiroid. & Lebih sedikit, terutama sindrom angina kehamilan dan penyakit tiroid. \\
+    Rekomendasi klinis & Lebih lengkap, mencakup tekanan darah, proteinuria, fungsi ginjal dan hati, trombosit, \textit{USG obstetri}, rujukan, rawat inap bila perlu, antihipertensi, pemantauan neurologis, edukasi, dan konsultasi lanjutan. & Lebih ringkas, meskipun tetap mencakup beberapa pemeriksaan penting seperti tekanan darah, proteinuria, trombosit, USG, rujukan, dan pemantauan neurologis. \\
+    Kelebihan & Hasil lebih terarah dan detail karena informasi medis penting telah diberi penekanan sebelumnya. & Tetap dapat digunakan sebagai baseline karena mampu menangkap diagnosis utama dari teks asli pasien. \\
+    Keterbatasan & Bergantung pada kualitas hasil ekstraksi \textit{BioNER}; kesalahan tagging dapat mempengaruhi konteks \textit{LLM}. & Berisiko melewatkan detail kecil sehingga keluaran menjadi kurang lengkap. \\
+\end{longtblr}
+
+Berdasarkan Tabel~\ref{tab:perbandingan-llm-tagging}, dapat dilihat bahwa \\textit{context tagging} \textit{BioNER} tidak mengubah diagnosis utama pada contoh kasus ini karena kedua skenario sama-sama menghasilkan diagnosis \textit{preeklampsia}. Perbedaan utamanya terletak pada kelengkapan hasil analisis. Dengan \\textit{context tagging}, \textit{LLM} menghasilkan diagnosis banding yang lebih luas dan rekomendasi klinis yang lebih rinci. Sebaliknya, tanpa \\textit{context tagging}, \textit{LLM} tetap mampu menangkap masalah utama, tetapi hasilnya lebih ringkas.
+
+Temuan ini menunjukkan bahwa \textit{BioNER} dapat berperan sebagai mekanisme strukturisasi informasi medis sebelum dianalisis lebih lanjut oleh \textit{LLM}. Dengan menandai entitas penting secara eksplisit, \textit{BioNER} membantu \textit{LLM} mempertahankan konteks klinis yang relevan sehingga keluaran menjadi lebih sistematis. Meskipun demikian, hasil analisis \textit{LLM} tetap perlu diposisikan sebagai dukungan awal dan bukan sebagai pengganti diagnosis dokter, sehingga validasi klinis oleh tenaga medis tetap diperlukan.
 
 
+\subsection{Pengujian Model dengan Bahasa Daerah}
 
+Pengujian tambahan dilakukan untuk melihat kemampuan model \textit{BioNER} ketika menerima \textit{input} yang mengandung bahasa daerah atau campuran bahasa Indonesia dengan ungkapan non-formal. Pengujian ini penting karena dalam praktik konsultasi medis, pasien sering menyampaikan keluhan dengan kosakata sehari-hari, dialek lokal, atau istilah daerah yang tidak selalu sama dengan bahasa Indonesia baku. Kondisi tersebut dapat memengaruhi kemampuan model dalam mengenali entitas medis secara tepat.
+
+Tabel~\ref{tab:pengujian-bahasa-daerah} menunjukkan lima contoh pengujian dengan variasi kalimat yang mengandung unsur bahasa daerah. Pada tabel tersebut, kolom hasil menampilkan tagging atau entitas yang berhasil dikenali oleh model secara terbatas, sedangkan kolom keterangan menjelaskan bagian yang tidak dikenali atau belum terpetakan secara konsisten.
+
+\begin{table}[H]
+  \caption{Pengujian Model dengan Bahasa Daerah}
+  \label{tab:pengujian-bahasa-daerah}
+  \centering
+  \begin{tblr}{colspec={X[0.6] X[2.5] X[2.3] X[2.6]}, width=\textwidth}
+    No & Kalimat Uji & Hasil Tagging & Keterangan \\
+    1 & ``Dok, sirah kula cenut-cenut saking wingi lan mripat kados burem.'' & DISO: cenut-cenut & Hanya satu gejala yang terdeteksi; entitas ANAT dan DRTN tidak terbaca dengan baik. \\
+    2 & ``Awak denyo linu kabeh, dok, terus mual saka mau esuk.'' & DRTN: saka mau esuk & Sebagian besar keluhan utama tidak dikenali; model gagal menangkap kata daerah sebagai entitas medis. \\
+    3 & ``Perutku rasane perih, mencret ping telu sedino iki.'' & DISO: perih & Hanya gejala nyeri yang terdeteksi; entitas lain seperti ANAT dan FRKW tidak terbaca stabil. \\
+    4 & ``Dodo kula kenceng, ambegan cekak, keringet metu terus.'' & Tidak ada tagging stabil & Model tidak berhasil mengenali entitas secara konsisten karena kosakata daerah terlalu dominan. \\
+    5 & ``Tanganku semutan, sikilku uga bengkak sak bengine.'' & ANAT: tangan & Entitas tubuh hanya tertangkap sebagian; gejala utama dan durasi masih banyak yang tidak terdeteksi. \\
+  \end{tblr}
+\end{table}
+
+Berdasarkan Tabel~\ref{tab:pengujian-bahasa-daerah}, terlihat bahwa model hanya mampu mengenali sebagian kecil entitas medis ketika kalimat mengandung bahasa daerah. Pada beberapa contoh, model hanya menangkap satu tag sederhana, sementara pada contoh lain bahkan tidak menghasilkan tagging yang stabil. Hal ini menunjukkan bahwa kemampuan model terhadap variasi bahasa daerah masih rendah dan belum cukup andal untuk menangani teks non-formal secara konsisten.
+
+Sebaliknya, ketika struktur kalimat didominasi oleh kosakata daerah, performa model cenderung menurun lebih jauh karena sebagian besar kata tidak memiliki padanan yang kuat pada data pelatihan. Dengan demikian, hasil pengujian ini mengindikasikan bahwa model masih sangat bergantung pada bahasa Indonesia baku atau semi-formal, sehingga ketahanannya terhadap variasi linguistik lokal masih perlu ditingkatkan.
+
+Secara keseluruhan, pengujian ini menegaskan bahwa tantangan utama bukan hanya pada identifikasi entitas medis, tetapi juga pada kemampuan model dalam memahami variasi bahasa alami yang digunakan pasien. Oleh karena itu, pengembangan lanjutan dapat diarahkan pada penambahan data pelatihan multibahasa atau campuran bahasa daerah, normalisasi teks non-formal, serta pendekatan \textit{preprocessing} yang lebih adaptif terhadap dialek lokal.
 

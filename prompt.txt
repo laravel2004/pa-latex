@@ -2,15 +2,24 @@ buatkan issue.md yang berisi perencanaan untuk nanti di implementasi
 oleh junior programmer atau ai model yang lebih murah
 
 isi dari planning nya adalah sebagai berikut
-1. perhatikan pdf ini C:\dev\pa-latex\3122500001_Ade Hafis Rabbani_Buku PA.pdf
-2. perhatikan bab 5 nya
-3. ambil struktur dari bab 5 pdf ini
-4. masukkan struktur tersebut ke dalam template yang sudah ada
-5. untuk isi tetap pakai konteks yang sudah ada ya jangan pakai pdf itu ya
+1. perhatikan 3.3.1 Use Case Diagram pada bab 3.
+2. coba perbaiki gambar 3.10 Use Case Diagram sesuai dengan web yang sudah di jelaskan.
+3. perbaiki juga deskripsi 3.3.1 isi nya ya.
+4. mungkin aku jelaskan dulu ya : 
+    - user (dokter) login dengan email dan password
+    - jika login berhasil akan masuk ke dashboard
+    - di dalam menu admin terdiri dari beberapa menu :
+        - dashboard
+        - Data Pasien
+        - Hasil ekstraksi
+    - Hasil Ekstraksi terdiri dari CRUD data Pasien
+    - Hasil Ekstraksi terdiri dari Show dan List hasil ekstraksi
+    - Didashboard user (doctor) bisa create hasil ekstraksi yang nanti di hubungkan dengan AI lewat api FastApi
 
 
 buatkan tahapan tahapan yang harus direncanakan untuk implementasi
 fitur fitur ini, jelaskan secara detail apa yang harus dilakukan
 pada setiap tahapan, dan juga estimasi waktu yang dibutuhkan
 buatkan juga gambar diagram alur / flowchart untuk mempermudah pemahaman
-dengan target dapat diimplementasikan oleh programmer junior atau ai model yang lebih murah
+dengan target dapat diimplementasikan oleh ai model yang lebih murah
+
